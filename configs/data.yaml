@@ -1,0 +1,14 @@
+# configs/data.yaml
+# Dataset + loader settings for EuroSAT (RGB) → 3 classes
+root: data/raw/EuroSAT_RGB
+batch_size: 64
+num_workers: 4
+image_size: 64
+split: [0.7, 0.15, 0.15]
+seed: 42
+
+# If you generate fuzzy labels via src/label_fuzzy.py, set these paths.
+# Leave them absent to use the crisp 10→3 mapping from folders.
+# fuzzy_csv_train: data/processed/fuzzy_train.csv
+# fuzzy_csv_val:   data/processed/fuzzy_val.csv
+# fuzzy_csv_test:  data/processed/fuzzy_test.csv

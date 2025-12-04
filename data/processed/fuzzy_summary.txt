@@ -1,0 +1,5 @@
+Total images: 27000
+
+Vegetation: 7689
+Water: 3212
+Urban: 16099

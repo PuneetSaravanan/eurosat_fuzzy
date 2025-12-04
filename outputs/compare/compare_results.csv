@@ -1,0 +1,6 @@
+metric,baseline,fuzzy,difference(fuzzy-baseline)
+best_epoch,19,3,-16
+best_val_acc,0.980494,0.964921,-0.015573
+best_val_loss,0.057947,0.089465,0.031518
+final_test_acc,0.978524,0.967678,-0.010846
+final_test_loss,0.075165,0.088103,0.012938

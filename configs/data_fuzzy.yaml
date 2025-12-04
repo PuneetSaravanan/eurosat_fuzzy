@@ -1,0 +1,9 @@
+root: /Volumes/Puneet-HDD/Projects/Fuzzy_Logic/eurosat_fuzzy/data/raw/EuroSAT_RGB
+batch_size: 64
+num_workers: 4
+image_size: 64
+split: [0.7,0.15,0.15]
+seed: 42
+fuzzy_csv_train: /Volumes/Puneet-HDD/Projects/Fuzzy_Logic/eurosat_fuzzy/data/processed/fuzzy_train.csv
+fuzzy_csv_val:   /Volumes/Puneet-HDD/Projects/Fuzzy_Logic/eurosat_fuzzy/data/processed/fuzzy_val.csv
+fuzzy_csv_test:  /Volumes/Puneet-HDD/Projects/Fuzzy_Logic/eurosat_fuzzy/data/processed/fuzzy_test.csv
