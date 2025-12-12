@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# scripts/run_knn.sh
+# Train KNN classifier on EuroSAT dataset
+
+set -euo pipefail
+
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DATA_ROOT="${PROJECT_ROOT}/data"
+RAW_DIR="${DATA_ROOT}/raw/EuroSAT_RGB"
+
+# Ensure PYTHONPATH
+export PYTHONPATH="${PROJECT_ROOT}"
+
+# 0) Optional deps installation
+if [[ "${INSTALL_DEPS:-0}" == "1" ]]; then
+  pip install -r "${PROJECT_ROOT}/requirements.txt"
+fi
+
+# 1) Download dataset if missing
+if [[ ! -d "$RAW_DIR" || -z "$(ls -A "$RAW_DIR" 2>/dev/null || true)" ]]; then
+  echo "[download] EuroSAT not found, fetching..."
+  EUROSAT_URL="https://madm.dfki.de/files/sentinel/EuroSAT.zip"
+  mkdir -p "${DATA_ROOT}"
+  TMP_ZIP="${DATA_ROOT}/EuroSAT.zip"
+  if command -v wget >/dev/null 2>&1; then
+    wget -O "$TMP_ZIP" "$EUROSAT_URL"
+  else
+    curl -L -o "$TMP_ZIP" "$EUROSAT_URL"
+  fi
+  unzip -q "$TMP_ZIP" -d "${DATA_ROOT}"
+  rm -f "$TMP_ZIP"
+  if [[ -d "${DATA_ROOT}/2750" ]]; then
+    mv "${DATA_ROOT}/2750" "$RAW_DIR"
+  elif [[ -d "${DATA_ROOT}/EuroSAT_RGB" ]]; then
+    mv "${DATA_ROOT}/EuroSAT_RGB" "$RAW_DIR"
+  fi
+fi
+
+# 2) Train KNN classifier
+echo ""
+echo "=========================================="
+echo "Training KNN Classifier"
+echo "=========================================="
+${PYTHON_BIN} -m src.train_knn \
+  --data_dir "${RAW_DIR}" \
+  --output_dir "${PROJECT_ROOT}/outputs/run_knn" \
+  --config "${PROJECT_ROOT}/configs/model_knn.yaml" \
+  --image_size 64 \
+  --split "0.7,0.15,0.15" \
+  --seed 42
+
+echo ""
+echo "[done] KNN training complete. Results in outputs/run_knn"

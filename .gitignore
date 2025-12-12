@@ -4,57 +4,63 @@ __pycache__/
 *$py.class
 *.so
 .Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
+dist/
+build/
 *.egg
 
-# PyTorch
-*.pth
-*.ckpt
-
-# Data
-data/raw/
-*.jpg
-*.png
-*.jpeg
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
-
-# Virtual Environment
+# Virtual environments
 venv/
 env/
 ENV/
-env.bak/
-venv.bak/
+.venv
 
-# IDE
+# IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
+# OS
+.DS_Store
+Thumbs.db
+
+# Data files
+data/raw/
+data/processed/*.csv
+data/processed/*.txt
+
+# Model checkpoints and outputs
+*.ckpt
+*.pth
+*.pkl
+*.npy
+*.npz
+
+# Output directories - keep structure but ignore large files
+outputs/**/*.ckpt
+outputs/**/*.npy
+outputs/**/*.pkl
+outputs/**/*.npz
+outputs/**/*.pth
+outputs/**/*.png
+outputs/**/*.jpg
+outputs/**/*.jpeg
+outputs/run_*/
+outputs/analysis/
+outputs/compare/
+outputs/dataset_grid.png
+outputs/membership_plots/
+
 # Logs
 *.log
+logs/
 
-# Output files (optional - remove if you want to track these)
-outputs/*/epoch_*.ckpt
-outputs/*/*.npy
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Environment variables
+.env
+.env.local

@@ -1,70 +1,69 @@
-# configs/fuzzy.yaml
-# Fuzzy variables reference feature columns produced by rgb_indices.py and texture.py
-and_operator: min   # "min" or "prod"
+and_operator: min  
 
 variables:
   vegetation_level:
     feature: ndvi_gr_mean
     sets:
-      Low:
-        type: trap
-        params: [-1.0, -0.20, 0.05, 0.20]
-      Med:
-        type: tri
-        params: [-0.05, 0.15, 0.35]
-      High:
-        type: trap
-        params: [0.25, 0.40, 1.0, 1.0]
+      Low:  {type: trap, params: [-1.0, -1, 0.10, 0.35]}
+      Med:  {type: tri,  params: [0.20, 0.40, 0.60]}
+      High: {type: trap, params: [0.45, 0.70, 1.0, 1.0]}
 
-  
   water_presence:
     feature: ndwi_bg_mean
     sets:
-      Low:   {type: trap, params: [-1.0, -0.15,  0.05, 0.15]}
-      High:  {type: trap, params: [ 0.05,  0.20,  1.00, 1.00]}
-
+      Low:  {type: trap, params: [-1.0, -1, 0.00, 0.20]}
+      High: {type: trap, params: [ 0.00,  0.20, 1.0, 1.0]}
 
   urban_texture:
     feature: sobel_mean
     sets:
-      Smooth:
-        type: trap
-        params: [0.0, 0.05, 0.12, 0.20]
-      Rough:
-        type: trap
-        params: [0.10, 0.18, 1.0, 1.0]
+      Smooth: {type: trap, params: [0.00, 0.00, 0.12, 0.25]}
+      Rough:  {type: trap, params: [0.18, 0.35, 1.0, 1.0]}
 
-# Simple rule base to merge 10 EuroSAT classes into 3 fuzzy mega-classes
-# Antecedents use "variable.set", consequents are class names below.
+output:
+  class:
+    sets:
+      Vegetation: {type: tri, params: [0.0, 0.0, 0.9]}
+      Urban:      {type: tri, params: [0.6, 1, 1.4]}
+      Water:      {type: tri, params: [1.2, 2.0, 2.0]}
+
 rules:
+  # Water-dominated
   - if: ["water_presence.High"]
     then: "Water"
     weight: 1.0
 
   - if: ["water_presence.High", "vegetation_level.Low"]
     then: "Water"
-    weight: 1.2
+    weight: 1.0
 
+  # Clear vegetation
   - if: ["vegetation_level.High", "water_presence.Low"]
     then: "Vegetation"
     weight: 1.0
 
-  - if: ["vegetation_level.Med", "urban_texture.Smooth"]
+  - if: ["vegetation_level.Med", "urban_texture.Smooth", "water_presence.Low"]
     then: "Vegetation"
-    weight: 0.8
+    weight: 0.9
+
+  # Urban patterns
+  - if: ["urban_texture.Rough", "water_presence.Low"]
+    then: "Urban"
+    weight: 1.0
 
   - if: ["urban_texture.Rough", "vegetation_level.Low"]
     then: "Urban"
     weight: 1.0
 
-  - if: ["urban_texture.Rough", "water_presence.Low"]
+  - if: ["urban_texture.Rough", "vegetation_level.Med"]
     then: "Urban"
     weight: 0.9
 
-  - if: ["vegetation_level.Low", "water_presence.Low"]
-    then: "Urban"
-    weight: 0.6
-
-  - if: ["vegetation_level.High"]
+  # Tie-breakers for mixed cases
+  - if: ["vegetation_level.High", "urban_texture.Smooth"]
     then: "Vegetation"
-    weight: 0.5
+    weight: 1.0
+
+  - if: ["urban_texture.Rough", "water_presence.High"]
+    then: "Water"
+    weight: 0.9

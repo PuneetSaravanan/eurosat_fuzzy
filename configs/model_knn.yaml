@@ -1,0 +1,6 @@
+# configs/model_knn.yaml
+# Configuration for KNN classifier
+
+k: 5
+distance_metric: euclidean  # options: euclidean, manhattan, cosine
+out_dir: outputs/run_knn
