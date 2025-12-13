@@ -1,9 +1,3 @@
-#!/usr/bin/env python3
-"""
-analyze_image.py
-Analyze a single image and display its fuzzy membership values.
-"""
-
 import argparse
 import sys
 from pathlib import Path
@@ -11,23 +5,13 @@ import numpy as np
 from PIL import Image
 import matplotlib.pyplot as plt
 
-from src.features.rgb_indices import extract_rgb_indices_features
-from src.features.texture import extract_texture_features
-from src.fuzzy.membership import load_fuzzy_config
-from src.fuzzy.infer import infer_scores, predict_class, _load_config_or_defaults
+from features.rgb_indices import extract_rgb_indices_features
+from features.texture import extract_texture_features
+from fuzzy.membership import load_fuzzy_config
+from fuzzy.infer import infer_scores, predict_class, _load_config_or_defaults
 
 
 def extract_image_features(image_path, image_size=64):
-    """
-    Extract all features from an image.
-    
-    Args:
-        image_path: Path to the image file
-        image_size: Size to resize the image for feature extraction
-        
-    Returns:
-        dict: Feature dictionary
-    """
     img = Image.open(image_path)
     
     # Extract features
@@ -40,17 +24,6 @@ def extract_image_features(image_path, image_size=64):
 
 
 def analyze_image_memberships(image_path, config_path='configs/fuzzy.yaml', image_size=64):
-    """
-    Analyze an image and compute all membership values.
-    
-    Args:
-        image_path: Path to the image
-        config_path: Path to fuzzy config
-        image_size: Image size for feature extraction
-        
-    Returns:
-        dict: Analysis results with features, memberships, and predictions
-    """
     # Extract features
     print(f"Extracting features from: {image_path}")
     features = extract_image_features(image_path, image_size)
@@ -58,7 +31,6 @@ def analyze_image_memberships(image_path, config_path='configs/fuzzy.yaml', imag
     # Load fuzzy config
     variables, rules, and_op = _load_config_or_defaults(config_path)
     
-    # Calculate membership values for each variable
     memberships = {}
     relevant_features = {}
     
@@ -95,23 +67,14 @@ def analyze_image_memberships(image_path, config_path='configs/fuzzy.yaml', imag
 
 
 def print_analysis(results):
-    """
-    Pretty print the analysis results.
+    print(f"Image Analysis: {Path(results['image_path']).name}")
+
     
-    Args:
-        results: Analysis results dictionary
-    """
-    print("\n" + "="*70)
-    print(f"IMAGE ANALYSIS: {Path(results['image_path']).name}")
-    print("="*70)
-    
-    print("\n📊 FEATURE VALUES:")
-    print("-" * 70)
+    print("\nFeature Values:")
     for feature_name, value in results['features'].items():
         print(f"  {feature_name:20s}: {value:8.4f}")
     
-    print("\n🔍 FUZZY MEMBERSHIP VALUES:")
-    print("-" * 70)
+    print("\nFuzzy Membership Values:")
     for var_name, var_data in results['memberships'].items():
         print(f"\n  {var_name} (feature: {var_data['feature']})")
         print(f"    Feature value: {var_data['value']:.4f}")
@@ -121,27 +84,13 @@ def print_analysis(results):
             bar = "█" * bar_length + "░" * (30 - bar_length)
             print(f"      {set_name:10s}: {membership:.4f} {bar}")
     
-    print("\nCLASS SCORES (Fuzzy Inference Output):")
-    print("-" * 70)
+    print("\nClass Scores (Fuzzy Inference Output):")
     max_score = max(results['class_scores'].values())
-    for class_name, score in sorted(results['class_scores'].items(), key=lambda x: -x[1]):
-        bar_length = int(score * 40) if max_score > 0 else 0
-        bar = "█" * bar_length + "░" * (40 - bar_length)
-        marker = " ← PREDICTED" if class_name == results['prediction'] else ""
-        print(f"  {class_name:12s}: {score:8.4f} {bar}{marker}")
-    
-    print("\nFINAL PREDICTION:", results['prediction'])
-    print("="*70 + "\n")
+    print("\nFinal Prediction:", results['prediction'])
+    print("\n")
 
 
 def visualize_analysis(results, output_path=None):
-    """
-    Create a visualization of the analysis.
-    
-    Args:
-        results: Analysis results dictionary
-        output_path: Optional path to save the visualization
-    """
     fig = plt.figure(figsize=(16, 10))
     
     # Load and display the image
@@ -210,7 +159,7 @@ def visualize_analysis(results, output_path=None):
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Analyze a single image and display fuzzy membership values'
+        description='Analyze an image from the dataset and display fuzzy membership values'
     )
     parser.add_argument(
         '--image',

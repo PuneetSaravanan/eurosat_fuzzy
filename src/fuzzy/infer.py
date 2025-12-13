@@ -1,4 +1,3 @@
-# src/fuzzy/infer.py
 from __future__ import annotations
 
 import argparse
@@ -27,9 +26,9 @@ CLASS_NAMES = ["Vegetation", "Water", "Urban"]
 
 @dataclass
 class Rule:
-    antecedents: List[Tuple[str, str]]  # [(variable, set), ...] e.g., [("vegetation_level","High")]
-    consequent: str                      # "Vegetation" | "Water" | "Urban"
-    weight: float = 1.0                  # rule weight
+    antecedents: List[Tuple[str, str]] 
+    consequent: str                     
+    weight: float = 1.0                
 
 
 def _parse_rules(cfg: Dict[str, Any]) -> List[Rule]:
@@ -41,7 +40,6 @@ def _parse_rules(cfg: Dict[str, Any]) -> List[Rule]:
             if_keys = [if_keys]
         ants: List[Tuple[str, str]] = []
         for k in if_keys:
-            # "vegetation_level.High" -> ("vegetation_level","High")
             if "." not in k:
                 raise ValueError(f"Antecedent '{k}' must be 'variable.set'")
             v, s = k.split(".", 1)
@@ -107,12 +105,6 @@ def infer_scores(
     rules: List[Rule],
     and_operator: str = "min",
 ) -> Tuple[Dict[str, float], Dict[str, float]]:
-    """
-    Returns:
-      class_scores: aggregated rule activations per class (Mamdani MAX across rules)
-      memberships: per-set degrees used (for inspection)
-    """
-    # Compute memberships for all variable.set pairs
     memberships = {}
     for vname, var in variables.items():
         if var.feature not in row:
@@ -130,7 +122,7 @@ def infer_scores(
             ants.append(memberships.get(key, 0.0))
         fire = _and_combine(ants, and_operator) * rule.weight
         cls = rule.consequent
-        class_scores[cls] = max(class_scores[cls], float(fire))  # MAX aggregation
+        class_scores[cls] = max(class_scores[cls], float(fire))
 
     return class_scores, memberships
 
@@ -169,11 +161,7 @@ def infer_csv(
     Path(out_csv).parent.mkdir(parents=True, exist_ok=True)
     out_df.to_csv(out_csv, index=False)
 
-
-# -------------------------
 # CLI
-# -------------------------
-
 def build_argparser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Fuzzy inference for EuroSAT 3-class labeling")
     ap.add_argument("--features_csv", type=str, required=True, help="CSV with feature columns")

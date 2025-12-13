@@ -1,10 +1,3 @@
-#!/usr/bin/env python3
-"""
-train_kmeans.py
-Use K-means clustering to automatically label EuroSAT data into 3 classes,
-then train a neural network on those labels.
-"""
-
 import argparse
 import yaml
 import pickle
@@ -24,7 +17,6 @@ from src.train import run_training
 from PIL import Image
 
 
-# Original 10 EuroSAT classes
 ORIGINAL_CLASSES = {
     0: 'AnnualCrop',
     1: 'Forest',
@@ -38,21 +30,10 @@ ORIGINAL_CLASSES = {
     9: 'SeaLake'
 }
 
-# Target 3 super-classes (to be learned)
 SUPER_CLASS_NAMES = {0: 'Vegetation', 1: 'Water', 2: 'Urban'}
 
 
 def load_dataset(data_dir: str, image_size: int = 64) -> Tuple[pd.DataFrame, np.ndarray, np.ndarray, list]:
-    """
-    Load dataset and extract features with original 10-class labels.
-    
-    Args:
-        data_dir: Root directory containing class folders
-        image_size: Image size for feature extraction
-        
-    Returns:
-        Tuple of (dataframe, features, labels, feature_cols)
-    """
     data_dir = Path(data_dir)
     
     # Create class name to ID mapping
@@ -119,18 +100,6 @@ def load_dataset(data_dir: str, image_size: int = 64) -> Tuple[pd.DataFrame, np.
 def stratified_split(X: np.ndarray, y: np.ndarray, 
                      split: Tuple[float, float, float] = (0.7, 0.15, 0.15),
                      seed: int = 42) -> Dict[str, Tuple[np.ndarray, np.ndarray]]:
-    """
-    Perform stratified split of the dataset.
-    
-    Args:
-        X: Features
-        y: Labels
-        split: Train/val/test split ratios
-        seed: Random seed
-        
-    Returns:
-        Dictionary with train/val/test splits
-    """
     rng = np.random.default_rng(seed)
     
     # Group by class
@@ -176,19 +145,6 @@ def stratified_split(X: np.ndarray, y: np.ndarray,
 
 
 def calculate_clustering_metrics(y_true: np.ndarray, y_pred: np.ndarray, class_names: Dict[int, str]) -> Dict:
-    """
-    Calculate clustering evaluation metrics.
-    
-    Args:
-        y_true: True labels (original 10 classes)
-        y_pred: Predicted cluster labels (3 clusters)
-        class_names: Dictionary mapping cluster IDs to names
-        
-    Returns:
-        Dictionary of metrics
-    """
-    # Find best alignment between clusters and true super-classes
-    # Manual mapping for EuroSAT: Vegetation (0-4,5,6), Water (8,9), Urban (3,4,7)
     true_super_classes = {
         0: 0, 1: 0, 2: 0, 5: 0, 6: 0,  # Vegetation classes
         8: 1, 9: 1,  # Water classes
@@ -240,7 +196,6 @@ def calculate_clustering_metrics(y_true: np.ndarray, y_pred: np.ndarray, class_n
 
 
 def save_metrics(metrics: Dict, output_path: str, split_name: str):
-    """Save metrics to file."""
     output_path = Path(output_path)
     
     with open(output_path, 'w') as f:
@@ -263,7 +218,6 @@ def save_metrics(metrics: Dict, output_path: str, split_name: str):
 
 
 def save_confusion_matrix(cm: np.ndarray, output_dir: Path, split_name: str):
-    """Save confusion matrix."""
     # Save as numpy array
     np.save(output_dir / f'confusion_matrix_{split_name}.npy', cm)
     
@@ -278,7 +232,6 @@ def save_confusion_matrix(cm: np.ndarray, output_dir: Path, split_name: str):
 
 
 def save_cluster_info(kmeans: KMeans, y_original: np.ndarray, output_dir: Path):
-    """Save clustering information and statistics."""
     info_path = output_dir / 'cluster_info.txt'
     
     # Count original classes in each cluster
@@ -292,7 +245,7 @@ def save_cluster_info(kmeans: KMeans, y_original: np.ndarray, output_dir: Path):
         cluster_composition[cluster_id] = counts
     
     with open(info_path, 'w') as f:
-        f.write("K-MEANS CLUSTERING RESULTS\n")
+        f.write("K-Means Clustering Results\n")
         f.write("=" * 60 + "\n\n")
         f.write(f"Number of clusters: {kmeans.n_clusters}\n")
         f.write(f"Inertia: {kmeans.inertia_:.2f}\n\n")
@@ -312,7 +265,6 @@ def save_cluster_info(kmeans: KMeans, y_original: np.ndarray, output_dir: Path):
 
 
 def save_kmeans_labels_as_csv(output_dir: Path, split_data: Dict, cluster_labels: Dict) -> Dict[str, str]:
-    """Save K-means cluster labels as CSV files (similar to fuzzy labels)."""
     csv_paths = {}
     for split_name in ['train', 'val', 'test']:
         paths = split_data[split_name]['paths']
@@ -369,9 +321,6 @@ def main():
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     
-    print("="*70)
-    print("K-MEANS LABELING + NEURAL NETWORK TRAINING")
-    print("="*70)
     print(f"Number of clusters: 3")
     print(f"Image size: {args.image_size}")
     print(f"Split: {split}")
@@ -379,12 +328,8 @@ def main():
     print(f"Output: {output_dir}")
     print("="*70 + "\n")
     
-    # =====================================================================
-    # STEP 1: K-MEANS CLUSTERING TO LABEL DATA
-    # =====================================================================
-    
     print("\n" + "="*70)
-    print("STEP 1: K-MEANS CLUSTERING FOR AUTO-LABELING")
+    print("K-Means Clustering for Auto-Labeling")
     print("="*70)
     
     # Load dataset with original 10-class labels and image paths
@@ -471,16 +416,12 @@ def main():
     print(f"K-means model saved to: {model_path}")
     
     print("\n" + "="*70)
-    print("K-MEANS LABELING COMPLETE")
+    print("K-Means Labeling Complete")
     print("="*70)
-    
-    # =====================================================================
-    # STEP 2: TRAIN NEURAL NETWORK ON K-MEANS LABELS
-    # =====================================================================
     
     if not args.skip_nn_training:
         print("\n" + "="*70)
-        print("STEP 2: TRAINING NEURAL NETWORK ON K-MEANS LABELS")
+        print("Training Neural Network with K-Means Labels")
         print("="*70)
         
         # Load configs for neural network training
@@ -505,7 +446,7 @@ def main():
         run_training(data_cfg, model_cfg)
         
         print("\n" + "="*70)
-        print("TRAINING COMPLETE")
+        print("Training Complete!")
         print("="*70)
         print(f"\nResults saved to: {output_dir}")
     else:

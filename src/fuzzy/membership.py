@@ -1,4 +1,3 @@
-# src/fuzzy/membership.py
 from __future__ import annotations
 
 import argparse
@@ -11,7 +10,6 @@ import pandas as pd
 import yaml
 
 
-# ---------- Basic membership functions ----------
 
 @dataclass
 class TriMF:
@@ -58,13 +56,11 @@ MF_REGISTRY = {
     "gauss": GaussMF,
 }
 
-
-# ---------- Fuzzy variable ----------
-
+#Fuzzy Variables
 @dataclass
 class FuzzySet:
     name: str
-    mf: Any  # TriMF | TrapMF | GaussMF
+    mf: Any  # Triangular | Trapezoidal | Gaussian
 
     def degree(self, x: np.ndarray | float) -> np.ndarray | float:
         return self.mf(x)
@@ -73,14 +69,12 @@ class FuzzySet:
 @dataclass
 class FuzzyVariable:
     name: str
-    feature: str                   # feature column key (e.g., "ndvi_gr_mean")
-    sets: Dict[str, FuzzySet]      # e.g., {"Low": FuzzySet(...), "High": ...}
+    feature: str                  
+    sets: Dict[str, FuzzySet]   
 
     def fuzzify(self, feature_value: float | np.ndarray) -> Dict[str, np.ndarray | float]:
         return {set_name: fs.degree(feature_value) for set_name, fs in self.sets.items()}
 
-
-# ---------- Config I/O ----------
 
 def load_fuzzy_config(path: str | Path) -> Dict[str, FuzzyVariable]:
     with open(path, "r") as f:
@@ -125,17 +119,7 @@ def save_fuzzy_config(path: str | Path, variables: Dict[str, FuzzyVariable]) -> 
         yaml.safe_dump(cfg, f, sort_keys=False)
 
 
-# ---------- Defaults tailored to EuroSAT features ----------
-
 def default_variables() -> Dict[str, FuzzyVariable]:
-    """
-    Reasonable starting points for three variables used by rules:
-      vegetation_level  -> based on ndvi_gr_mean in [-1, 1]
-      water_presence    -> based on ndwi_gb_mean in [-1, 1]
-      urban_texture     -> based on sobel_mean in [0, 1] (edge content proxy)
-
-    You can refine these later using data histograms.
-    """
     # Vegetation from NDVI-like (G-R)/(G+R)
     veg_sets = {
         "Low": FuzzySet("Low", TrapMF(-1.00, -0.20, 0.05, 0.20)),
@@ -165,13 +149,7 @@ def default_variables() -> Dict[str, FuzzyVariable]:
     }
 
 
-# ---------- Batch fuzzification utilities ----------
-
 def fuzzify_row(row: pd.Series, variables: Dict[str, FuzzyVariable]) -> Dict[str, float]:
-    """
-    Given one feature row, compute membership degrees for all sets of all variables.
-    Output keys: "<variable>.<set>"
-    """
     out: Dict[str, float] = {}
     for vname, var in variables.items():
         if var.feature not in row:
@@ -184,10 +162,6 @@ def fuzzify_row(row: pd.Series, variables: Dict[str, FuzzyVariable]) -> Dict[str
 
 
 def fuzzify_csv(input_csv: str, output_csv: str, cfg_path: str | None = None) -> None:
-    """
-    Read a CSV of features (rows contain columns referenced by the config),
-    append membership columns, and write a new CSV.
-    """
     df = pd.read_csv(input_csv)
     variables = load_fuzzy_config(cfg_path) if cfg_path else default_variables()
 
@@ -201,7 +175,7 @@ def fuzzify_csv(input_csv: str, output_csv: str, cfg_path: str | None = None) ->
     out_df.to_csv(output_csv, index=False)
 
 
-# ---------- CLI ----------
+# CLI 
 
 def build_argparser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Fuzzy membership utilities")

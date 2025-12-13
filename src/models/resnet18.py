@@ -1,4 +1,3 @@
-# src/models/resnet18.py
 from __future__ import annotations
 
 import torch
@@ -22,7 +21,7 @@ class ResNet18Head(nn.Module):
 
 class ResNet18_3C(nn.Module):
     """
-    ResNet-18 backbone with a simple classification head for 3 classes.
+    ResNet-18 model head for just 3 classes.
     """
     def __init__(
         self,
@@ -34,9 +33,7 @@ class ResNet18_3C(nn.Module):
     ):
         super().__init__()
 
-        # Load torchvision resnet18
         if pretrained:
-            # torchvision 0.13+ uses weights API; fallback if older
             try:
                 self.backbone = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1)
             except Exception:
@@ -44,7 +41,6 @@ class ResNet18_3C(nn.Module):
         else:
             self.backbone = models.resnet18(weights=None)
 
-        # Adapt first conv if in_channels != 3
         if in_channels != 3:
             old_conv = self.backbone.conv1
             self.backbone.conv1 = nn.Conv2d(
@@ -66,15 +62,12 @@ class ResNet18_3C(nn.Module):
                 p.requires_grad = False
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        feats = self.backbone(x)  # (B, in_features)
-        logits = self.head(feats)  # (B, num_classes)
+        feats = self.backbone(x) 
+        logits = self.head(feats) 
         return logits
 
     @staticmethod
     def default_normalization() -> Dict[str, Any]:
-        """
-        Mean/std for ImageNet-pretrained ResNet. Use these in your transforms.
-        """
         return {
             "mean": [0.485, 0.456, 0.406],
             "std": [0.229, 0.224, 0.225],

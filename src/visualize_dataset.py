@@ -120,12 +120,12 @@ def create_compact_grid(class_samples, output_path, samples_per_row=5):
     """
     num_classes = len(class_samples)
     
-    # Calculate grid dimensions for horizontal layout
-    cols = 5  # 5 images per row
+    # Calculate grid dimensions for vertical layout
+    cols = 2  # 2 images per row for vertical layout
     rows = (num_classes + cols - 1) // cols  # Ceiling division
     
-    # Create figure with horizontal aspect ratio
-    fig = plt.figure(figsize=(20, 4 * rows))
+    # Create figure with vertical aspect ratio
+    fig = plt.figure(figsize=(10, 4 * rows))
     fig.suptitle('EuroSAT Dataset - Sample Images', 
                  fontsize=22, fontweight='bold', y=0.98)
     

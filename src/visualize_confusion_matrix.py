@@ -1,9 +1,3 @@
-#!/usr/bin/env python3
-"""
-visualize_confusion_matrix.py
-Generate a visualization of confusion matrix from .npy or .txt file.
-"""
-
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -12,15 +6,6 @@ from pathlib import Path
 
 
 def load_confusion_matrix(input_path):
-    """
-    Load confusion matrix from .npy or .txt file.
-    
-    Args:
-        input_path: Path to confusion matrix file (.npy or .txt)
-        
-    Returns:
-        tuple: (confusion_matrix, class_names) or (confusion_matrix, None)
-    """
     input_path = Path(input_path)
     
     if input_path.suffix == '.npy':
@@ -45,7 +30,6 @@ def load_confusion_matrix(input_path):
         for line in lines[1:]:
             if line.strip():
                 parts = line.strip().split(',')
-                # Skip the row label (class name)
                 values = [int(v.strip()) for v in parts[1:]]
                 cm_list.append(values)
         
@@ -58,17 +42,6 @@ def load_confusion_matrix(input_path):
 
 def plot_confusion_matrix(cm, class_names=None, output_path=None, 
                          normalize=False, title=None, figsize=(10, 8)):
-    """
-    Create a heatmap visualization of confusion matrix.
-    
-    Args:
-        cm: Confusion matrix array
-        class_names: List of class names (optional)
-        output_path: Path to save the image
-        normalize: Whether to normalize the matrix
-        title: Custom title for the plot
-        figsize: Figure size (width, height)
-    """
     # Generate default class names if not provided
     if class_names is None:
         class_names = [f'Class {i}' for i in range(len(cm))]

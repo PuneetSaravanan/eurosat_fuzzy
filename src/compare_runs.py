@@ -1,4 +1,3 @@
-# src/compare_runs.py
 from __future__ import annotations
 
 import argparse
@@ -8,7 +7,6 @@ from typing import Dict, Any, Tuple
 import csv
 import numpy as np
 import pandas as pd
-
 
 def load_metrics_csv(path: Path) -> pd.DataFrame:
     if not path.exists():
@@ -78,7 +76,6 @@ def write_summary_table(baseline: Dict[str, Any], fuzzy: Dict[str, Any], out_dir
         row("final_test_acc")
         row("final_test_loss")
 
-    # Markdown summary
     md = out_dir / "summary.md"
     with md.open("w") as f:
         f.write("# Comparison: Baseline vs Fuzzy\n\n")

@@ -1,4 +1,3 @@
-# src/label_fuzzy.py
 from __future__ import annotations
 
 import argparse
@@ -15,7 +14,7 @@ from src.features.texture import extract_texture_features
 from src.fuzzy.infer import (
     infer_scores,
     predict_class,
-    _load_config_or_defaults,  # internal loader (config or sensible defaults)
+    _load_config_or_defaults, 
     CLASS_IDS,
     CLASS_NAMES,
 )
@@ -148,7 +147,7 @@ def main():
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1) Features
+    # Features
     if args.features_csv:
         features_csv = args.features_csv
         df_feats = pd.read_csv(features_csv)
@@ -159,16 +158,16 @@ def main():
         features_csv = build_features_csv(args.input_dir, features_csv, image_size=args.image_size)
         df_feats = pd.read_csv(features_csv)
 
-    # 2) Fuzzy inference
+    # Fuzzy inference
     preds_df = run_inference_df(df_feats, config_path=args.config, and_operator=args.and_operator)
     preds_path = out_dir / "fuzzy_predictions.csv"
     preds_df.to_csv(preds_path, index=False)
 
-    # 3) Split into train/val/test CSVs with columns path,label (0 Vegetation, 1 Water, 2 Urban)
+    # Split into train/val/test CSVs with columns path,label (0 Vegetation, 1 Water, 2 Urban)
     split_tuple = tuple(float(x) for x in args.split.split(","))
     out_paths = write_split_csvs(preds_df, out_dir=str(out_dir), split=split_tuple, seed=args.seed)
 
-    # 4) Summary
+    # Summary
     write_summary(preds_df, out_dir=str(out_dir))
 
     print("Fuzzy labeling complete.")

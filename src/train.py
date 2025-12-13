@@ -1,4 +1,3 @@
-# src/train.py
 from __future__ import annotations
 
 import argparse
@@ -16,10 +15,6 @@ from tqdm import tqdm
 from src.data.dataset import build_dataloaders, EuroSAT3ClassDataset
 from src.models.resnet18 import get_model, load_checkpoint
 
-
-# ----------------------------
-# Config / utils
-# ----------------------------
 
 def load_yaml(path: str) -> Dict[str, Any]:
     with open(path, "r") as f:
@@ -43,11 +38,7 @@ def ensure_dir(p: str | Path) -> None:
 def count_params(model: torch.nn.Module) -> int:
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
 
-
-# ----------------------------
-# Training / evaluation
-# ----------------------------
-
+# Training and evaluation functions
 def train_one_epoch(
     model: nn.Module,
     loader: DataLoader,
@@ -162,10 +153,6 @@ def write_confusion_matrix(out_dir: str, cm: np.ndarray, split_name: str, class_
         for i, row in enumerate(cm):
             f.write(class_names[i] + "," + ",".join(str(int(v)) for v in row) + "\n")
 
-
-# ----------------------------
-# Main training entry
-# ----------------------------
 
 def run_training(
     data_cfg: Dict[str, Any],
@@ -300,10 +287,7 @@ def run_training(
         f.write(f"test_acc={test_acc:.6f}\n")
 
 
-# ----------------------------
 # CLI
-# ----------------------------
-
 def build_argparser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Train ResNet18 on EuroSAT 3-class (crisp or fuzzy labels)")
     ap.add_argument("--data_config", type=str, default="configs/data.yaml",
@@ -318,7 +302,6 @@ def main():
     args = build_argparser().parse_args()
     data_cfg = load_yaml(args.data_config)
     model_cfg = load_yaml(args.model_config)
-    # Safety: ensure output dir exists
     ensure_dir(model_cfg.get("out_dir", "outputs/run_default"))
     run_training(data_cfg, model_cfg, resume=args.resume)
 

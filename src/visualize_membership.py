@@ -1,9 +1,3 @@
-#!/usr/bin/env python3
-"""
-visualize_membership.py
-Visualize fuzzy membership functions from the configuration file.
-"""
-
 import argparse
 import numpy as np
 import matplotlib.pyplot as plt
@@ -15,23 +9,11 @@ import sys
 
 
 def load_config(config_path):
-    """Load the fuzzy configuration file."""
     with open(config_path, 'r') as f:
         return yaml.safe_load(f)
 
 
 def get_membership_value(mf_type, params, x):
-    """
-    Calculate membership value for a given x.
-    
-    Args:
-        mf_type: Type of membership function ('tri', 'trap', 'gauss')
-        params: Parameters for the membership function
-        x: Input value or array
-    
-    Returns:
-        Membership degree(s)
-    """
     x = np.asarray(x, dtype=np.float32)
     
     if mf_type == 'tri':
@@ -60,14 +42,6 @@ def get_membership_value(mf_type, params, x):
 
 
 def plot_variable_membership(var_name, var_config, output_path=None):
-    """
-    Plot membership functions for a single variable.
-    
-    Args:
-        var_name: Name of the fuzzy variable
-        var_config: Configuration dictionary for the variable
-        output_path: Optional path to save the figure
-    """
     feature = var_config['feature']
     sets = var_config['sets']
     
@@ -111,13 +85,6 @@ def plot_variable_membership(var_name, var_config, output_path=None):
 
 
 def plot_all_memberships(config, output_dir):
-    """
-    Plot membership functions for all variables in a grid.
-    
-    Args:
-        config: Full fuzzy configuration dictionary
-        output_dir: Directory to save individual plots
-    """
     variables = config.get('variables', {})
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -184,13 +151,6 @@ def plot_all_memberships(config, output_dir):
 
 
 def plot_output_memberships(output_config, output_dir):
-    """
-    Plot output membership functions (class memberships).
-    
-    Args:
-        output_config: Output configuration from fuzzy config
-        output_dir: Directory to save the plot
-    """
     class_config = output_config.get('class', {})
     sets = class_config.get('sets', {})
     
@@ -235,13 +195,6 @@ def plot_output_memberships(output_config, output_dir):
 
 
 def plot_3d_surface(config, output_dir):
-    """
-    Create clean, individual 3D surface plots for each fuzzy set combination.
-    
-    Args:
-        config: Full fuzzy configuration dictionary
-        output_dir: Directory to save the plots
-    """
     variables = config.get('variables', {})
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -272,14 +225,23 @@ def plot_3d_surface(config, output_dir):
         x1_min, x1_max = min(all_params_1) - 0.1, max(all_params_1) + 0.1
         x2_min, x2_max = min(all_params_2) - 0.1, max(all_params_2) + 0.1
         
-        x1 = np.linspace(x1_min, x1_max, 150)
-        x2 = np.linspace(x2_min, x2_max, 150)
+        x1 = np.linspace(x1_min, x1_max, 100)
+        x2 = np.linspace(x2_min, x2_max, 100)
         X1, X2 = np.meshgrid(x1, x2)
         
-        # Create individual plots for each set combination
+        # Create a subplot for each combination of fuzzy sets
         sets1 = var1_config['sets']
         sets2 = var2_config['sets']
         
+        n_sets1 = len(sets1)
+        n_sets2 = len(sets2)
+        
+        # Create figure with subplots
+        fig = plt.figure(figsize=(6 * n_sets2, 5 * n_sets1))
+        fig.suptitle(f'3D Membership Surfaces: {var1_name} × {var2_name}', 
+                     fontsize=16, fontweight='bold')
+        
+        plot_idx = 1
         for set1_name, set1_config in sets1.items():
             mf1_type = set1_config['type']
             params1 = set1_config['params']
@@ -295,60 +257,45 @@ def plot_3d_surface(config, output_dir):
                 # Combined membership using AND operator (minimum)
                 Z_combined = np.minimum(Z1, Z2)
                 
-                # Create individual figure
-                fig = plt.figure(figsize=(12, 9))
-                ax = fig.add_subplot(111, projection='3d')
+                # Create 3D subplot
+                ax = fig.add_subplot(n_sets1, n_sets2, plot_idx, projection='3d')
                 
-                # Plot surface with smooth shading
+                # Plot surface
                 surf = ax.plot_surface(X1, X2, Z_combined, cmap='viridis', 
-                                      alpha=0.95, linewidth=0, antialiased=True,
-                                      edgecolor='none', shade=True, 
-                                      rstride=1, cstride=1)
+                                      alpha=0.9, linewidth=0, antialiased=True)
                 
-                # Labels with better formatting
-                ax.set_xlabel(var1_config['feature'], fontsize=11, labelpad=12)
-                ax.set_ylabel(var2_config['feature'], fontsize=11, labelpad=12)
-                ax.set_zlabel('Membership', fontsize=11, labelpad=12)
-                ax.set_title(f'{var1_name}.{set1_name} ∩ {var2_name}.{set2_name}', 
-                           fontsize=13, fontweight='bold', pad=20)
+                # Add contour lines at the bottom
+                ax.contour(X1, X2, Z_combined, zdir='z', offset=0, 
+                          cmap='viridis', alpha=0.5, linewidths=1)
                 
-                # Set viewing angle for better perspective
-                ax.view_init(elev=30, azim=45)
+                # Labels
+                ax.set_xlabel(var1_config['feature'], fontsize=9, labelpad=8)
+                ax.set_ylabel(var2_config['feature'], fontsize=9, labelpad=8)
+                ax.set_zlabel('Membership', fontsize=9, labelpad=8)
+                ax.set_title(f'{set1_name} ∩ {set2_name}', 
+                           fontsize=10, fontweight='bold', pad=10)
                 
-                # Grid styling
-                ax.grid(True, alpha=0.3)
-                ax.xaxis.pane.fill = False
-                ax.yaxis.pane.fill = False
-                ax.zaxis.pane.fill = False
-                
-                # Set z-axis limits
-                ax.set_zlim(0, 1.1)
+                # Set viewing angle
+                ax.view_init(elev=25, azim=45)
                 
                 # Add colorbar
-                cbar = fig.colorbar(surf, ax=ax, shrink=0.6, aspect=15, pad=0.1)
-                cbar.set_label('Membership Degree', rotation=270, labelpad=20, fontsize=10)
+                if plot_idx % n_sets2 == 0:  # Add colorbar to rightmost plots
+                    fig.colorbar(surf, ax=ax, shrink=0.5, aspect=5)
                 
-                plt.tight_layout()
-                
-                # Save with descriptive filename
-                safe_name = f'3d_{var1_name}_{set1_name}_{var2_name}_{set2_name}'.replace(' ', '_')
-                output_path = output_dir / f'{safe_name}.png'
-                plt.savefig(output_path, dpi=200, bbox_inches='tight', facecolor='white')
-                print(f"Saved: {safe_name}.png")
-                plt.close()
+                plot_idx += 1
+        
+        plt.tight_layout(rect=[0, 0, 1, 0.97])
+        
+        output_path = output_dir / f'3d_surface_{var1_name}_{var2_name}.png'
+        plt.savefig(output_path, dpi=200, bbox_inches='tight')
+        print(f"Saved 3D surface: {output_path}")
+        plt.close()
     
     # Create combined 3D plot showing all variable interactions
     create_combined_3d_plot(config, output_dir)
 
 
 def create_combined_3d_plot(config, output_dir):
-    """
-    Create a single 3D plot showing key membership surfaces.
-    
-    Args:
-        config: Full fuzzy configuration dictionary
-        output_dir: Directory to save the plot
-    """
     variables = config.get('variables', {})
     var_names = list(variables.keys())
     
@@ -468,10 +415,7 @@ def main():
     print(f"Generating membership function plots...")
     plot_all_memberships(config, args.output_dir)
     
-    # Generate 3D surface plots
-    plot_3d_surface(config, args.output_dir)
-    
-    print("\nDone! Check the output directory for plots:")
+    print("\nOutput directory:")
     print(f"  {args.output_dir}")
 
 

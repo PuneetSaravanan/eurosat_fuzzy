@@ -44,14 +44,7 @@ outputs/**/*.npy
 outputs/**/*.pkl
 outputs/**/*.npz
 outputs/**/*.pth
-outputs/**/*.png
-outputs/**/*.jpg
-outputs/**/*.jpeg
 outputs/run_*/
-outputs/analysis/
-outputs/compare/
-outputs/dataset_grid.png
-outputs/membership_plots/
 
 # Logs
 *.log
