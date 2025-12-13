@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # scripts/run_both.sh
-# Train baseline (manual 10→3) and fuzzy, then produce a side-by-side comparison.
 
 set -euo pipefail
 
@@ -13,12 +12,12 @@ PROC_DIR="${DATA_ROOT}/processed"
 # Ensure PYTHONPATH so `python -m src.*` works when called from anywhere
 export PYTHONPATH="${PROJECT_ROOT}"
 
-# 0) Optional deps (assumes your conda env is active)
+# Make sure you have your venv setup, this installs the requirements if they are missing
 if [[ "${INSTALL_DEPS:-0}" == "1" ]]; then
   pip install -r "${PROJECT_ROOT}/requirements.txt"
 fi
 
-# 1) Download dataset if missing (same logic as run.sh)
+# Downloads the dataset if its missing
 if [[ ! -d "$RAW_DIR" || -z "$(ls -A "$RAW_DIR" 2>/dev/null || true)" ]]; then
   echo "[download] EuroSAT not found, fetching..."
   EUROSAT_URL="https://madm.dfki.de/files/sentinel/EuroSAT.zip"
@@ -38,7 +37,7 @@ if [[ ! -d "$RAW_DIR" || -z "$(ls -A "$RAW_DIR" 2>/dev/null || true)" ]]; then
   fi
 fi
 
-# 2) Baseline config (manual 10→3). Uses existing configs/data.yaml.
+# Uses the baseline config below if they config yaml isn't there
 if [[ ! -f "${PROJECT_ROOT}/configs/data.yaml" ]]; then
   cat > "${PROJECT_ROOT}/configs/data.yaml" <<YAML
 root: ${RAW_DIR}
@@ -50,12 +49,12 @@ seed: 42
 YAML
 fi
 
-# 3) Fuzzy labels and config if missing
+# creates a proccessed directory to store the fuzzy lablels
 mkdir -p "${PROC_DIR}"
 if [[ ! -f "${PROJECT_ROOT}/configs/fuzzy.yaml" ]]; then
   ${PYTHON_BIN} -m src.fuzzy.membership write-default --out "${PROJECT_ROOT}/configs/fuzzy.yaml"
 fi
-# Generate fuzzy labels (features + predictions + split CSVs)
+# Generate fuzzy labels 
 ${PYTHON_BIN} -m src.label_fuzzy \
   --input_dir "${RAW_DIR}" \
   --out_dir   "${PROC_DIR}" \
@@ -77,7 +76,7 @@ fuzzy_csv_val:   ${PROC_DIR}/fuzzy_val.csv
 fuzzy_csv_test:  ${PROC_DIR}/fuzzy_test.csv
 YAML
 
-# 4) Ensure model configs exist
+# Checks for the mmodel training configs 
 [[ -f "${PROJECT_ROOT}/configs/model_baseline.yaml" ]] || cat > "${PROJECT_ROOT}/configs/model_baseline.yaml" <<YAML
 $(cat "${PROJECT_ROOT}/configs/model_baseline.yaml" 2>/dev/null || echo "device: cpu\nnum_classes: 3\nepochs: 20\nout_dir: outputs/run_baseline")
 YAML
@@ -86,17 +85,17 @@ YAML
 $(cat "${PROJECT_ROOT}/configs/model_fuzzy.yaml" 2>/dev/null || echo "device: cpu\nnum_classes: 3\nepochs: 20\nout_dir: outputs/run_fuzzy")
 YAML
 
-# 5) Train baseline
+# Trains the manual data model
 ${PYTHON_BIN} -m src.train \
   --data_config  "${PROJECT_ROOT}/configs/data.yaml" \
   --model_config "${PROJECT_ROOT}/configs/model_baseline.yaml"
 
-# 6) Train fuzzy
+# Trains the fuzzy data model
 ${PYTHON_BIN} -m src.train \
   --data_config  "${PROJECT_ROOT}/configs/data_fuzzy.yaml" \
   --model_config "${PROJECT_ROOT}/configs/model_fuzzy.yaml"
 
-# 7) Compare runs
+# Comapares the resulsts from the two runs
 ${PYTHON_BIN} -m src.compare_runs \
   --baseline_dir "${PROJECT_ROOT}/outputs/run_baseline" \
   --fuzzy_dir    "${PROJECT_ROOT}/outputs/run_fuzzy" \

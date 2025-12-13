@@ -24,8 +24,7 @@ EUROSAT_10 = [
     "SeaLake",
 ]
 
-# Map 10 crisp classes -> 3 meta-classes
-# 0 = Vegetation, 1 = Water, 2 = Urban
+# Map 10 default dataset classes to our 3 meta-classes 0 = Vegetation, 1 = Water, 2 = Urban
 TEN_TO_THREE: Dict[str, int] = {
     "AnnualCrop": 0,
     "Forest": 0,
@@ -41,7 +40,7 @@ TEN_TO_THREE: Dict[str, int] = {
 
 THREE_NAMES = ["Vegetation", "Water", "Urban"]
 
-
+# Does some image transforms 
 def default_transforms(image_size: int = 64, train: bool = False):
     if train:
         return transforms.Compose([
@@ -55,20 +54,16 @@ def default_transforms(image_size: int = 64, train: bool = False):
         transforms.ToTensor(),
     ])
 
-
+# Loads the images and their labels, if its fuzzy grab from the csv otherwise use the manual mapping from 10 to 3 dictionary
 class EuroSAT3ClassDataset(Dataset):
-    """
-    Loads EuroSAT RGB images and yields 3-class labels.
-    If fuzzy_csv is provided, labels come from that CSV.
-    Otherwise, labels are mapped from original 10 classes via TEN_TO_THREE.
-    """
+
     def __init__(
         self,
         root: str,
-        split: str,                         # "train" | "val" | "test"
+        split: str,
         samples: List[Tuple[str, int]],
         transform=None,
-        fuzzy_csv: Optional[str] = None,    # CSV with columns: path,label (0/1/2)
+        fuzzy_csv: Optional[str] = None,
     ):
         self.root = Path(root)
         self.split = split
@@ -76,8 +71,9 @@ class EuroSAT3ClassDataset(Dataset):
         if fuzzy_csv:
             self.items = self._load_from_fuzzy_csv(fuzzy_csv)
         else:
-            self.items = samples  # list[(abs_path, label_0_2)]
+            self.items = samples
 
+# loads the fuzzy labels here from the csv
     def _load_from_fuzzy_csv(self, csv_path: str) -> List[Tuple[str, int]]:
         items = []
         csv_file = Path(csv_path)
@@ -86,7 +82,7 @@ class EuroSAT3ClassDataset(Dataset):
             for row in reader:
                 p = row["path"]
                 y = int(row["label"])
-                # Accept absolute or relative paths; resolve relative to root
+
                 img_path = Path(p)
                 if not img_path.is_absolute():
                     img_path = (self.root / p).resolve()
@@ -109,18 +105,9 @@ class EuroSAT3ClassDataset(Dataset):
     def class_names() -> List[str]:
         return THREE_NAMES
 
-
+# gets all the images in the dataset and their clas labels
 def _gather_all_images(root: str) -> List[Tuple[str, int]]:
-    """
-    Traverse EuroSAT folder structure:
-    root/
-      AnnualCrop/
-        *.jpg
-      Forest/
-        *.jpg
-      ...
-    Returns list of (abs_img_path, label_0_2) using TEN_TO_THREE.
-    """
+
     root = Path(root)
     out = []
     for cls_name in EUROSAT_10:
@@ -139,15 +126,13 @@ def _gather_all_images(root: str) -> List[Tuple[str, int]]:
         )
     return out
 
-
+# breaks the dataset into that train, validate, and test set
 def _split_indices(
     items: List[Tuple[str, int]],
     split: Tuple[float, float, float] = (0.7, 0.15, 0.15),
     seed: int = 42
 ) -> Dict[str, List[Tuple[str, int]]]:
-    """
-    Stratified-ish split by shuffling within each class, preserving ratios.
-    """
+
     assert abs(sum(split) - 1.0) < 1e-6, "split must sum to 1.0"
     random.seed(seed)
 
@@ -167,7 +152,7 @@ def _split_indices(
         test.extend(lst[n_train + n_val:])
     return {"train": train, "val": val, "test": test}
 
-
+# builds the data to be loaded into the model for the different sections
 def build_dataloaders(
     root: str,
     batch_size: int = 64,
@@ -179,10 +164,7 @@ def build_dataloaders(
     fuzzy_csv_val: Optional[str] = None,
     fuzzy_csv_test: Optional[str] = None,
 ) -> Tuple[DataLoader, DataLoader, DataLoader]:
-    """
-    Creates train/val/test DataLoaders.
-    If fuzzy_csv_* provided, those splits use fuzzy labels; else crisp-mapped labels.
-    """
+
     all_items = _gather_all_images(root)
     parts = _split_indices(all_items, split=split, seed=seed)
 
@@ -224,10 +206,7 @@ def build_dataloaders(
 
 
 if __name__ == "__main__":
-    # Quick smoke test (adjust root before running):
-    # Expected structure:
-    # data/raw/EuroSAT_RGB/
-    #   AnnualCrop/, Forest/, ..., SeaLake/
+
     root_dir = "data/raw/EuroSAT_RGB"
     if os.path.isdir(root_dir):
         tl, vl, te = build_dataloaders(root=root_dir, batch_size=8, num_workers=0, image_size=64)

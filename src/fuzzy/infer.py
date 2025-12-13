@@ -30,7 +30,7 @@ class Rule:
     consequent: str                     
     weight: float = 1.0                
 
-
+# pulls in the rules from our config Yaml file
 def _parse_rules(cfg: Dict[str, Any]) -> List[Rule]:
     rules_cfg = cfg.get("rules", [])
     rules: List[Rule] = []
@@ -51,7 +51,7 @@ def _parse_rules(cfg: Dict[str, Any]) -> List[Rule]:
         rules.append(Rule(ants, cons, w))
     return rules
 
-
+# some default rules incase the yaml file is missing
 def _default_rules() -> List[Rule]:
     return [
         # Water rules
@@ -71,7 +71,7 @@ def _default_rules() -> List[Rule]:
         Rule([("vegetation_level", "High")], "Vegetation", 0.5),
     ]
 
-
+# loads the config or uses defaults if theres no file
 def _load_config_or_defaults(config_path: str | None) -> Tuple[Dict[str, FuzzyVariable], List[Rule], str]:
     if config_path and Path(config_path).exists():
         with open(config_path, "r") as f:
@@ -86,7 +86,7 @@ def _load_config_or_defaults(config_path: str | None) -> Tuple[Dict[str, FuzzyVa
     op = "min"
     return variables, rules, op
 
-
+# handles the min operator for the fuzzy rules
 def _and_combine(values: List[float], operator: str = "min") -> float:
     if not values:
         return 0.0
@@ -98,7 +98,7 @@ def _and_combine(values: List[float], operator: str = "min") -> float:
     # default "min"
     return float(min(values))
 
-
+# performs the fuzzy inference for an image and its features then returns the class and membership after the rules are activated.
 def infer_scores(
     row: pd.Series,
     variables: Dict[str, FuzzyVariable],
@@ -126,22 +126,18 @@ def infer_scores(
 
     return class_scores, memberships
 
-
+# uses that highest score to predict which class it is
 def predict_class(class_scores: Dict[str, float]) -> Tuple[int, str]:
     idx = int(np.argmax([class_scores[c] for c in CLASS_NAMES]))
     return idx, CLASS_NAMES[idx]
 
-
+# runs the inference on the csv that has the image features in it and creates the csv where the predictions are kept for each image.
 def infer_csv(
     features_csv: str,
     out_csv: str,
     config_path: str | None = None,
     and_operator_override: str | None = None,
 ) -> None:
-    """
-    Reads features CSV (must include columns referenced by config variables),
-    writes CSV with class scores and prediction.
-    """
     df = pd.read_csv(features_csv)
     variables, rules, op_cfg = _load_config_or_defaults(config_path)
     and_op = and_operator_override or op_cfg
@@ -161,7 +157,6 @@ def infer_csv(
     Path(out_csv).parent.mkdir(parents=True, exist_ok=True)
     out_df.to_csv(out_csv, index=False)
 
-# CLI
 def build_argparser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Fuzzy inference for EuroSAT 3-class labeling")
     ap.add_argument("--features_csv", type=str, required=True, help="CSV with feature columns")
@@ -169,7 +164,6 @@ def build_argparser() -> argparse.ArgumentParser:
     ap.add_argument("--config", type=str, default=None, help="fuzzy.yaml (variables + rules)")
     ap.add_argument("--and_operator", type=str, default=None, choices=["min", "prod"], help="Override AND operator")
     return ap
-
 
 def main():
     args = build_argparser().parse_args()

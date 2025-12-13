@@ -10,7 +10,7 @@ import pandas as pd
 import yaml
 
 
-
+# create the different types of membership functions, we didn't use Gaussian but its there incase we did
 @dataclass
 class TriMF:
     a: float
@@ -75,7 +75,7 @@ class FuzzyVariable:
     def fuzzify(self, feature_value: float | np.ndarray) -> Dict[str, np.ndarray | float]:
         return {set_name: fs.degree(feature_value) for set_name, fs in self.sets.items()}
 
-
+# loads the yaml file wehre we configure our fuzzy memberships and rules
 def load_fuzzy_config(path: str | Path) -> Dict[str, FuzzyVariable]:
     with open(path, "r") as f:
         cfg = yaml.safe_load(f)
@@ -96,7 +96,7 @@ def load_fuzzy_config(path: str | Path) -> Dict[str, FuzzyVariable]:
         variables[var_name] = FuzzyVariable(name=var_name, feature=feature, sets=sets)
     return variables
 
-
+# saves back out the fuzzy config to the yaml so you know what you had on that run
 def save_fuzzy_config(path: str | Path, variables: Dict[str, FuzzyVariable]) -> None:
     cfg: Dict[str, Any] = {"variables": {}}
     for vname, var in variables.items():
@@ -173,9 +173,6 @@ def fuzzify_csv(input_csv: str, output_csv: str, cfg_path: str | None = None) ->
     out_df = pd.concat([df, mem_df], axis=1)
     Path(output_csv).parent.mkdir(parents=True, exist_ok=True)
     out_df.to_csv(output_csv, index=False)
-
-
-# CLI 
 
 def build_argparser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Fuzzy membership utilities")

@@ -12,12 +12,12 @@ RAW_DIR="${DATA_ROOT}/raw/EuroSAT_RGB"
 # Ensure PYTHONPATH
 export PYTHONPATH="${PROJECT_ROOT}"
 
-# 0) Optional deps installation
+# Make sure you have your venv setup, this installs the requirements if they are missing
 if [[ "${INSTALL_DEPS:-0}" == "1" ]]; then
   pip install -r "${PROJECT_ROOT}/requirements.txt"
 fi
 
-# 1) Download dataset if missing
+# Downloads the dataset if its missing
 if [[ ! -d "$RAW_DIR" || -z "$(ls -A "$RAW_DIR" 2>/dev/null || true)" ]]; then
   echo "[download] EuroSAT not found, fetching..."
   EUROSAT_URL="https://madm.dfki.de/files/sentinel/EuroSAT.zip"
@@ -37,7 +37,7 @@ if [[ ! -d "$RAW_DIR" || -z "$(ls -A "$RAW_DIR" 2>/dev/null || true)" ]]; then
   fi
 fi
 
-# 2) Train KNN classifier
+# Trains the K-means classifier
 echo ""
 echo "=========================================="
 echo "Training K-means Clustering"

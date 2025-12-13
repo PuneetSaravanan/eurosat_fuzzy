@@ -8,12 +8,13 @@ import csv
 import numpy as np
 import pandas as pd
 
+# loads the metrics csv from a run
 def load_metrics_csv(path: Path) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(f"Missing metrics file: {path}")
     return pd.read_csv(path)
 
-
+# loads the test metrics from a run
 def load_test_metrics_txt(path: Path) -> Dict[str, float]:
     out: Dict[str, float] = {}
     if path.exists():
@@ -31,7 +32,7 @@ def best_row(df: pd.DataFrame, key: str = "val_acc") -> pd.Series:
     idx = int(df[key].idxmax())
     return df.loc[idx]
 
-
+# creates a summary of the different output files from a run
 def summarize_run(run_dir: Path) -> Dict[str, Any]:
     metrics_path = run_dir / "metrics.csv"
     test_txt = run_dir / "TEST_METRICS.txt"
@@ -54,7 +55,7 @@ def summarize_run(run_dir: Path) -> Dict[str, Any]:
         out["cm_test_path"] = str(cm_test.resolve())
     return out
 
-
+# creates a summary table that compares the manual labels to the fuzzy ones
 def write_summary_table(baseline: Dict[str, Any], fuzzy: Dict[str, Any], out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     # CSV
@@ -104,7 +105,6 @@ def write_summary_table(baseline: Dict[str, Any], fuzzy: Dict[str, Any], out_dir
     print(f"Wrote: {csv_path}")
     print(f"Wrote: {md}")
 
-
 def main():
     ap = argparse.ArgumentParser(description="Compare baseline vs fuzzy training runs.")
     ap.add_argument("--baseline_dir", type=str, required=True)
@@ -115,7 +115,6 @@ def main():
     baseline = summarize_run(Path(args.baseline_dir))
     fuzzy = summarize_run(Path(args.fuzzy_dir))
     write_summary_table(baseline, fuzzy, Path(args.out_dir))
-
 
 if __name__ == "__main__":
     main()

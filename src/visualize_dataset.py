@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""
-visualize_dataset.py
-Generate a grid visualization of sample images from each class in the EuroSAT dataset.
-"""
 
 import os
 import random
@@ -12,31 +8,21 @@ from PIL import Image
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 
-
+# function to get some sample images from each class
 def get_class_samples(data_root, num_samples=5, seed=42):
-    """
-    Get random sample images from each class.
-    
-    Args:
-        data_root: Root directory containing class folders
-        num_samples: Number of samples per class
-        seed: Random seed for reproducibility
-        
-    Returns:
-        dict: {class_name: [list of image paths]}
-    """
+
     random.seed(seed)
     data_root = Path(data_root)
     
     class_samples = {}
     
-    # Get all class directories
+    # Get all the class directories
     class_dirs = sorted([d for d in data_root.iterdir() if d.is_dir()])
     
     for class_dir in class_dirs:
         class_name = class_dir.name
         
-        # Get all image files
+        # grab all the image files
         image_files = list(class_dir.glob('*.jpg')) + list(class_dir.glob('*.png'))
         
         if len(image_files) == 0:
@@ -49,16 +35,8 @@ def get_class_samples(data_root, num_samples=5, seed=42):
         
     return class_samples
 
-
+# Creates a grid visualization for the sample images.
 def create_grid_visualization(class_samples, output_path, figsize=(20, 16)):
-    """
-    Create a grid visualization of sample images.
-    
-    Args:
-        class_samples: Dictionary of {class_name: [image_paths]}
-        output_path: Path to save the output image
-        figsize: Figure size (width, height)
-    """
     num_classes = len(class_samples)
     num_samples = max(len(samples) for samples in class_samples.values())
     
@@ -67,7 +45,7 @@ def create_grid_visualization(class_samples, output_path, figsize=(20, 16)):
     fig.suptitle('EuroSAT Dataset - Sample Images', 
                  fontsize=20, fontweight='bold', y=0.98)
     
-    # Ensure axes is 2D array
+    # checks to make sure its a 2D array so it doesn't crash
     if num_classes == 1:
         axes = axes.reshape(1, -1)
     elif num_samples == 1:
@@ -99,7 +77,7 @@ def create_grid_visualization(class_samples, output_path, figsize=(20, 16)):
     # Adjust layout
     plt.tight_layout(rect=[0.05, 0, 1, 0.97])
     
-    # Save figure
+    # Saves the figure
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(output_path, dpi=150, bbox_inches='tight')
@@ -108,21 +86,14 @@ def create_grid_visualization(class_samples, output_path, figsize=(20, 16)):
     # Also display if in interactive mode
     plt.close()
 
-
+# creates a compact grid, used to generate the image for the powerpoint
 def create_compact_grid(class_samples, output_path, samples_per_row=5):
-    """
-    Create a more compact grid with all classes in one large grid.
-    
-    Args:
-        class_samples: Dictionary of {class_name: [image_paths]}
-        output_path: Path to save the output image
-        samples_per_row: Number of sample images per class (only used in grid style)
-    """
+
     num_classes = len(class_samples)
     
     # Calculate grid dimensions for vertical layout
-    cols = 2  # 2 images per row for vertical layout
-    rows = (num_classes + cols - 1) // cols  # Ceiling division
+    cols = 2 
+    rows = (num_classes + cols - 1) // cols 
     
     # Create figure with vertical aspect ratio
     fig = plt.figure(figsize=(10, 4 * rows))
@@ -148,7 +119,7 @@ def create_compact_grid(class_samples, output_path, samples_per_row=5):
     
     plt.tight_layout(rect=[0, 0, 1, 0.96])
     
-    # Save
+    # Save off the figure
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(output_path, dpi=150, bbox_inches='tight')

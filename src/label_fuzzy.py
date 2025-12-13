@@ -22,12 +22,12 @@ from src.fuzzy.infer import (
 
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}
 
-
+# creates a list of the images in the folder to be processed
 def list_images(root: str | Path) -> List[Path]:
     root = Path(root)
     return [p for p in root.rglob("*") if p.suffix.lower() in IMG_EXTS]
 
-
+# calls the feature extraction for each image and then stores it
 def extract_features_for_image(path: Path, image_size: int = 64) -> Dict[str, float]:
     img = Image.open(path)
     feats = {}
@@ -36,7 +36,7 @@ def extract_features_for_image(path: Path, image_size: int = 64) -> Dict[str, fl
     feats["path"] = str(path.resolve())
     return feats
 
-
+# saves off all those features to a CSV so you can use them later and not re extract which takes awhile
 def build_features_csv(
     input_dir: str,
     features_csv: str,
@@ -56,7 +56,7 @@ def build_features_csv(
     df.to_csv(features_csv, index=False)
     return features_csv
 
-
+# runs the fuzzy inference on an image and its features then returns the results and appends it to a data frame
 def run_inference_df(
     df: pd.DataFrame,
     config_path: str | None = None,
@@ -80,7 +80,7 @@ def run_inference_df(
         preds.append(out)
     return pd.DataFrame(preds)
 
-
+# breaks our data set automatically into the train, validate, and test sets
 def stratified_split(
     items: List[Tuple[str, int]],
     split: Tuple[float, float, float] = (0.7, 0.15, 0.15),
@@ -102,7 +102,7 @@ def stratified_split(
         test.extend(lst[n_train + n_val:])
     return {"train": train, "val": val, "test": test}
 
-
+# creates a csv that holds which images are in which split set
 def write_split_csvs(
     preds_df: pd.DataFrame,
     out_dir: str,
@@ -121,7 +121,7 @@ def write_split_csvs(
         out_paths[name] = str(path.resolve())
     return out_paths
 
-
+# creates the summary file 
 def write_summary(preds_df: pd.DataFrame, out_dir: str) -> None:
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     counts = preds_df["pred_class_name"].value_counts().reindex(CLASS_NAMES, fill_value=0)
@@ -147,7 +147,7 @@ def main():
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Features
+    # Feature extraction
     if args.features_csv:
         features_csv = args.features_csv
         df_feats = pd.read_csv(features_csv)
@@ -169,7 +169,7 @@ def main():
 
     # Summary
     write_summary(preds_df, out_dir=str(out_dir))
-
+    # print outs so you know whats happening
     print("Fuzzy labeling complete.")
     print(f"Features CSV: {features_csv}")
     print(f"Predictions CSV: {preds_path}")

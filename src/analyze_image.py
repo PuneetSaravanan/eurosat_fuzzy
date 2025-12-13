@@ -10,7 +10,7 @@ from features.texture import extract_texture_features
 from fuzzy.membership import load_fuzzy_config
 from fuzzy.infer import infer_scores, predict_class, _load_config_or_defaults
 
-
+# helper function that extracts the rgb and texture features from an image
 def extract_image_features(image_path, image_size=64):
     img = Image.open(image_path)
     
@@ -65,7 +65,7 @@ def analyze_image_memberships(image_path, config_path='configs/fuzzy.yaml', imag
         'rule_activations': rule_activations
     }
 
-
+# prints out what happened to the console to see whats going on
 def print_analysis(results):
     print(f"Image Analysis: {Path(results['image_path']).name}")
 
@@ -89,7 +89,7 @@ def print_analysis(results):
     print("\nFinal Prediction:", results['prediction'])
     print("\n")
 
-
+# creates the nice visualization of an image to see its membership values and what the fuzzy model predicted
 def visualize_analysis(results, output_path=None):
     fig = plt.figure(figsize=(16, 10))
     

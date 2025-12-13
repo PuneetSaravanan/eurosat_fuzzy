@@ -46,7 +46,7 @@ def plot_confusion_matrix(cm, class_names=None, output_path=None,
     if class_names is None:
         class_names = [f'Class {i}' for i in range(len(cm))]
     
-    # Normalize if requested
+    # Normalize if its been enabled
     if normalize:
         cm_display = cm.astype('float') / cm.sum(axis=1)[:, np.newaxis]
         fmt = '.2f'
@@ -70,7 +70,7 @@ def plot_confusion_matrix(cm, class_names=None, output_path=None,
                 linewidths=0.5,
                 linecolor='gray')
     
-    # Labels and title
+    # Adds the Labels and title to the confusion matrix
     plt.ylabel('True Label', fontsize=12, fontweight='bold')
     plt.xlabel('Predicted Label', fontsize=12, fontweight='bold')
     
@@ -81,7 +81,7 @@ def plot_confusion_matrix(cm, class_names=None, output_path=None,
     
     plt.tight_layout()
     
-    # Save if output path provided
+    # Save if theres an arg for the output path
     if output_path:
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -133,13 +133,13 @@ def main():
     
     args = parser.parse_args()
     
-    # Validate input file
+    # Checks for a  validate input file
     input_path = Path(args.input)
     if not input_path.exists():
         print(f"Error: Input file not found: {args.input}")
         return
     
-    # Load confusion matrix
+    # Loads the confusion matrix
     print(f"Loading confusion matrix from: {args.input}")
     cm, class_names_from_file = load_confusion_matrix(args.input)
     print(f"Confusion matrix shape: {cm.shape}")
@@ -156,7 +156,7 @@ def main():
     if args.output:
         output_path = args.output
     else:
-        # Auto-generate output path
+        # Auto-generate output path based on the input file so they go to the same spot 
         output_path = input_path.parent / f"{input_path.stem}_visualization.png"
     
     # Parse figure size
@@ -173,7 +173,7 @@ def main():
         figsize=figsize
     )
     
-    # Also create normalized version if not already normalized
+    # Also creates a normalized version
     if not args.normalize:
         normalized_output = Path(output_path).parent / f"{Path(output_path).stem}_normalized.png"
         print("Creating normalized version...")

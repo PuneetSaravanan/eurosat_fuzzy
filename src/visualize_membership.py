@@ -279,7 +279,7 @@ def plot_3d_surface(config, output_dir):
                 ax.view_init(elev=25, azim=45)
                 
                 # Add colorbar
-                if plot_idx % n_sets2 == 0:  # Add colorbar to rightmost plots
+                if plot_idx % n_sets2 == 0: 
                     fig.colorbar(surf, ax=ax, shrink=0.5, aspect=5)
                 
                 plot_idx += 1
@@ -291,7 +291,7 @@ def plot_3d_surface(config, output_dir):
         print(f"Saved 3D surface: {output_path}")
         plt.close()
     
-    # Create combined 3D plot showing all variable interactions
+    # creates the combined 3D plot
     create_combined_3d_plot(config, output_dir)
 
 
@@ -307,7 +307,6 @@ def create_combined_3d_plot(config, output_dir):
     var1_config = variables[var1_name]
     var2_config = variables[var2_name]
     
-    # Create grid
     all_params_1 = []
     for set_config in var1_config['sets'].values():
         all_params_1.extend(set_config['params'])

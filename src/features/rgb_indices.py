@@ -1,27 +1,4 @@
 # src/features/rgb_indices.py
-"""
-RGB-derived indices and simple color features for EuroSAT-like imagery.
-
-This file provides:
-- NDVI-like (from RGB): ndvi_gr, ndvi_rb
-- NDWI-like (from RGB): ndwi_gb
-- VARI (Visible Atmospherically Resistant Index)
-- ExG (Excess Green), CIVE (Color Index of Vegetation Extraction)
-- Brightness (HSV-V), Saturation (HSV-S)
-- Colorfulness (Hasler & Süsstrunk), Colorfulness per pixel mean
-- Per-channel means/stds
-- Global aggregations (mean, std, 25/50/75 percentiles for each index)
-
-It can also be used as a CLI to batch-process a directory of images and
-output a CSV of features:
-
-Example:
-    python -m src.features.rgb_indices \\
-        --input_dir data/raw/EuroSAT_RGB \\
-        --output_csv data/interim/rgb_features.csv \\
-        --image_size 64 \\
-        --workers 0
-"""
 
 import argparse
 import math
@@ -34,20 +11,12 @@ from PIL import Image
 import pandas as pd
 from tqdm import tqdm
 
-
-# -------------------------
-# Core utilities
-# -------------------------
-
 _EPS = 1e-6
 _IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}
 
-
+# checks that an image is a float rgb image 
 def _to_float_rgb(arr: np.ndarray) -> np.ndarray:
-    """
-    Ensure HxWxC float32 in [0,1], RGB order.
-    Accepts uint8 or float arrays; if single-channel, tile to 3.
-    """
+
     if arr.ndim == 2:
         arr = np.stack([arr, arr, arr], axis=-1)
     if arr.dtype == np.uint8:
@@ -57,8 +26,8 @@ def _to_float_rgb(arr: np.ndarray) -> np.ndarray:
         # If inputs are 0-255 floats, scale down
         if arr.max() > 1.5:
             arr = arr / 255.0
-    # If grayscale mistakenly expanded with C!=3, fix
-    if arr.shape[-1] == 4:  # RGBA -> RGB
+
+    if arr.shape[-1] == 4:
         arr = arr[..., :3]
     if arr.shape[-1] != 3:
         raise ValueError(f"Expected 3 channels, got {arr.shape}")
@@ -68,63 +37,50 @@ def _to_float_rgb(arr: np.ndarray) -> np.ndarray:
 def _percentiles(x: np.ndarray, qs=(25, 50, 75)) -> Tuple[float, ...]:
     return tuple(np.percentile(x, q) if np.isfinite(x).any() else 0.0 for q in qs)
 
-
-# -------------------------
-# Indices (per-pixel)
-# -------------------------
-
+# gets the NDVI for the image in green and red
 def ndvi_gr(rgb: np.ndarray) -> np.ndarray:
-    """
-    NDVI-like from RGB using Green and Red:
-    (G - R) / (G + R)
-    Higher -> more vegetation-like.
-    """
+    # Equation is (G - R) / (G + R)
+
     r = rgb[..., 0]
     g = rgb[..., 1]
     return (g - r) / (g + r + _EPS)
 
-
+# does the NDVI but for red and blue this time
 def ndvi_rb(rgb: np.ndarray) -> np.ndarray:
-    """
-    NDVI-like from RGB using Red and Blue:
-    (R - B) / (R + B)
-    Useful complementary vegetation proxy.
-    """
+    # equation here is (R - B) / (R + B)
+
     r = rgb[..., 0]
     b = rgb[..., 2]
     return (r - b) / (r + b + _EPS)
 
-
+# does the NDWI for green and blue
 def ndwi_gb(rgb: np.ndarray) -> np.ndarray:
-    """
-    NDWI-like from RGB using Green and Blue:
-    (G - B) / (G + B)
-    Higher -> more water-like (heuristic proxy).
-    """
+
+    # equation is (G - B) / (G + B)
+
     g = rgb[..., 1]
     b = rgb[..., 2]
     return (g - b) / (g + b + _EPS)
 
+# does NDWI but inverse with blue and green
 def ndwi_bg(rgb: np.ndarray) -> np.ndarray:
     g = rgb[..., 1]; b = rgb[..., 2]
     return (b - g) / (b + g + _EPS)
 
+# computes the vari for an image
 def vari(rgb: np.ndarray) -> np.ndarray:
-    """
-    Visible Atmospherically Resistant Index:
-    (G - R) / (G + R - B)
-    """
+
+    # equation here (G - R) / (G + R - B)
     r = rgb[..., 0]
     g = rgb[..., 1]
     b = rgb[..., 2]
     return (g - r) / (g + r - b + _EPS)
 
-
+# computes the exess green for an image
 def exg(rgb: np.ndarray) -> np.ndarray:
-    """
-    Excess Green (scaled):
-    ExG = 2*G - R - B  (then normalized to [-1,1] by dividing by 2)
-    """
+
+    # this equation is ExG = 2*G - R - B  (then normalized to [-1,1] by dividing by 2)
+
     r = rgb[..., 0]
     g = rgb[..., 1]
     b = rgb[..., 2]
@@ -132,30 +88,26 @@ def exg(rgb: np.ndarray) -> np.ndarray:
     # Normalize to approximately [-1,1] range for stability
     return exg_raw / 2.0
 
-
+# calculates the color index of veg extract for hte image
 def cive(rgb: np.ndarray) -> np.ndarray:
-    """
-    Color Index of Vegetation Extraction (common form):
-    CIVE = 0.441*R - 0.811*G + 0.385*B + 18.78745
-    We re-scale roughly to [-1,1] using a heuristic divisor.
-    """
+
+    # equation CIVE = 0.441*R - 0.811*G + 0.385*B + 18.78745
+
     r = rgb[..., 0] * 255.0
     g = rgb[..., 1] * 255.0
     b = rgb[..., 2] * 255.0
     idx = 0.441 * r - 0.811 * g + 0.385 * b + 18.78745
-    # Heuristic normalization
+
     return idx / 255.0
 
-
+# convert to HSV and return the hue, saaturation and the brightness or value
 def hsv_features(rgb: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """
-    Convert to HSV and return H, S, V in [0,1].
-    """
+
     import colorsys
     h = np.zeros(rgb.shape[:2], dtype=np.float32)
     s = np.zeros_like(h)
     v = np.zeros_like(h)
-    # Vectorized colorsys is not available; do a fast loop over rows
+
     flat = rgb.reshape(-1, 3)
     hv = np.zeros((flat.shape[0], 3), dtype=np.float32)
     for i in range(flat.shape[0]):
@@ -168,29 +120,25 @@ def hsv_features(rgb: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     h, s, v = hv[..., 0], hv[..., 1], hv[..., 2]
     return h, s, v
 
-
+# computes how colorful an image is using Hasler & Süsstrunk method
 def colorfulness(rgb: np.ndarray) -> np.ndarray:
-    """
-    Per Hasler & Süsstrunk measure (per-image scalar usually).
-    Here we compute per-pixel colorfulness using local rg/yb vectors:
-      rg = R - G
-      yb = 0.5*(R + G) - B
-    Per-pixel colorfulness = sqrt(std_rg^2 + std_yb^2) + 0.3*sqrt(mean_rg^2 + mean_yb^2)
-    We approximate per-pixel version by using absolute values (|rg|, |yb|).
-    """
+
+    # equation is: 
+    # rg = R - G
+    # yb = 0.5*(R + G) - B
+    # Per-pixel colorfulness = sqrt(std_rg^2 + std_yb^2) + 0.3*sqrt(mean_rg^2 + mean_yb^2)
+
     r = rgb[..., 0]
     g = rgb[..., 1]
     b = rgb[..., 2]
     rg = r - g
     yb = 0.5 * (r + g) - b
-    # Local proxy: magnitude of chroma vector
+    # use the absolute value of the pixel
     return np.sqrt(rg ** 2 + yb ** 2)
 
-
+# gets the overall colorfulness but as a scalar, still uses Hasler & Süsstrunk
 def image_colorfulness_scalar(rgb: np.ndarray) -> float:
-    """
-    Standard scalar colorfulness for the entire image (Hasler & Süsstrunk).
-    """
+
     r = rgb[..., 0]
     g = rgb[..., 1]
     b = rgb[..., 2]
@@ -202,11 +150,7 @@ def image_colorfulness_scalar(rgb: np.ndarray) -> float:
     mean_yb = np.mean(np.abs(yb))
     return float(np.sqrt(std_rg ** 2 + std_yb ** 2) + 0.3 * np.sqrt(mean_rg ** 2 + mean_yb ** 2))
 
-
-# -------------------------
-# Aggregation (per-image)
-# -------------------------
-
+# aggregate the MAP stats for the image
 def aggregate_map_stats(name: str, m: np.ndarray) -> Dict[str, float]:
     m = m.astype(np.float32)
     m = m[np.isfinite(m)]
@@ -227,12 +171,9 @@ def aggregate_map_stats(name: str, m: np.ndarray) -> Dict[str, float]:
         f"{name}_p75": float(p75),
     }
 
-
+# extracts the rgb indices of an image, runs all the functions for getting the indicse of an image.
 def extract_rgb_indices_features(img: Image.Image, image_size: int = 64) -> Dict[str, float]:
-    """
-    Compute all features for a single PIL image.
-    Returns a flat dict of scalar features.
-    """
+
     img = img.convert("RGB").resize((image_size, image_size), Image.BILINEAR)
     arr = np.asarray(img)
     rgb = _to_float_rgb(arr)
@@ -271,24 +212,17 @@ def extract_rgb_indices_features(img: Image.Image, image_size: int = 64) -> Dict
 
     return feats
 
-
-# -------------------------
-# I/O helpers
-# -------------------------
-
+# gets all the images in the diretory
 def _list_images(root: Path) -> List[Path]:
     return [p for p in root.rglob("*") if p.suffix.lower() in _IMG_EXTS]
 
-
+# processes the images that were found in the list
 def process_directory(
     input_dir: str,
     output_csv: str,
     image_size: int = 64,
 ) -> None:
-    """
-    Walk input_dir, compute features for each image, write CSV with:
-    path,<features...>
-    """
+
     root = Path(input_dir)
     if not root.exists():
         raise FileNotFoundError(f"Input directory not found: {input_dir}")
@@ -313,11 +247,6 @@ def process_directory(
     Path(output_csv).parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(output_csv, index=False)
     print(f"Wrote {len(df)} rows to {output_csv}")
-
-
-# -------------------------
-# CLI
-# -------------------------
 
 def build_argparser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Compute RGB-derived indices/features for images.")

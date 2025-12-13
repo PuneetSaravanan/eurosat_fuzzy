@@ -5,7 +5,6 @@ import torch.nn as nn
 from torchvision import models
 from typing import Optional, Dict, Any
 
-
 class ResNet18Head(nn.Module):
     def __init__(self, in_features: int, num_classes: int = 3, dropout: float = 0.0):
         super().__init__()
@@ -18,11 +17,9 @@ class ResNet18Head(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.head(x)
 
-
+# Creates a Resnet18 model for our 3 classes
 class ResNet18_3C(nn.Module):
-    """
-    ResNet-18 model head for just 3 classes.
-    """
+
     def __init__(
         self,
         num_classes: int = 3,
@@ -89,7 +86,7 @@ def get_model(
         in_channels=in_channels,
     )
 
-
+# This stores off a checkpoint incase training is interrupted so you don't have to restart the lengthy trianing
 def load_checkpoint(model: nn.Module, checkpoint_path: str, map_location: Optional[str] = None) -> Dict[str, Any]:
     state = torch.load(checkpoint_path, map_location=map_location or "cpu")
     if "state_dict" in state:

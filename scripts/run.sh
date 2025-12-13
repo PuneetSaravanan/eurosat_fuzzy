@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # scripts/run.sh
 # End-to-end pipeline:
-# 1) (optional) create venv + install deps
+# 1) create venv + install deps
 # 2) download EuroSAT RGB
 # 3) generate fuzzy labels (3 classes)
 # 4) train ResNet18 on fuzzy labels
 
 set -euo pipefail
 
-# --- Config (you can tweak these) ---
+# --- Config for the fuzzy process ---
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DATA_ROOT="${PROJECT_ROOT}/data"
@@ -21,11 +21,11 @@ BATCH_SIZE="${BATCH_SIZE:-64}"
 NUM_WORKERS="${NUM_WORKERS:-4}"
 SPLIT="${SPLIT:-0.7,0.15,0.15}"
 SEED="${SEED:-42}"
-USE_VENV="${USE_VENV:-0}"          # 1=create .venv and install, 0=use system python
-DOWNLOAD="${DOWNLOAD:-1}"          # 1=download dataset if not present
-PRETRAINED="${PRETRAINED:-0}"      # 1=use torchvision pretrained weights (update model.yaml accordingly)
+USE_VENV="${USE_VENV:-0}"          
+DOWNLOAD="${DOWNLOAD:-1}"         
+PRETRAINED="${PRETRAINED:-0}" 
 
-# EuroSAT RGB (2750 per class) mirror – Official EuroSAT is hosted on Zenodo
+# Download the eurosat dataset if its missing
 EUROSAT_URL="https://madm.dfki.de/files/sentinel/EuroSAT.zip"
 
 usage() {
