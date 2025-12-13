@@ -1,4 +1,4 @@
 pred→,Vegetation,Water,Urban
-Vegetation,1107,20,27
-Water,29,449,5
-Urban,37,3,2376
+Vegetation,835,8,32
+Water,14,508,13
+Urban,15,9,2619

@@ -1,2 +1,2 @@
-test_loss=0.077190
-test_acc=0.970146
+test_loss=0.061883
+test_acc=0.977547

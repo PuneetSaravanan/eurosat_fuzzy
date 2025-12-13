@@ -1,0 +1,7 @@
+# configs/model_kmeans.yaml
+# Configuration for K-means clustering
+
+n_clusters: 3
+max_iter: 300
+n_init: 10
+out_dir: outputs/run_kmeans

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/run_knn.sh
+# scripts/run_kmeans.sh
 # Train KNN classifier on EuroSAT dataset
 
 set -euo pipefail
@@ -40,15 +40,15 @@ fi
 # 2) Train KNN classifier
 echo ""
 echo "=========================================="
-echo "Training KNN Classifier"
+echo "Training K-means Clustering"
 echo "=========================================="
-${PYTHON_BIN} -m src.train_knn \
+${PYTHON_BIN} -m src.train_kmeans \
   --data_dir "${RAW_DIR}" \
-  --output_dir "${PROJECT_ROOT}/outputs/run_knn" \
-  --config "${PROJECT_ROOT}/configs/model_knn.yaml" \
+  --output_dir "${PROJECT_ROOT}/outputs/run_kmeans" \
+  --config "${PROJECT_ROOT}/configs/model_kmeans.yaml" \
   --image_size 64 \
   --split "0.7,0.15,0.15" \
   --seed 42
 
 echo ""
-echo "[done] KNN training complete. Results in outputs/run_knn"
+echo "[done] K-means clustering complete. Results in outputs/run_kmeans"
