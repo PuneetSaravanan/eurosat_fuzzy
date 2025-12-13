@@ -1,0 +1,380 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36" version="29.2.7" pages="3">
+  <diagram id="callgraph_v2" name="Call Graph v2">
+    <mxGraphModel dx="2388" dy="648" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9ead3;strokeColor=#6aa84f;fontSize=12;fontStyle=1;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;scripts/run.sh&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-weight: normal;&quot; size=&quot;1&quot;&gt;Initial script, sets up the python environment and required dependencies. Also kicks off the other scripts to generate fuzzy labels and train the ResNet model on those labels&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="160" x="-648" y="314" as="geometry" />
+        </mxCell>
+        <mxCell id="GMbmYk0rCcg7sz2e1-lY-26" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="6">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-730" y="74" />
+              <mxPoint x="1268" y="74" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9ead3;strokeColor=#6aa84f;fontSize=12;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;scripts/run_both.sh&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font size=&quot;1&quot;&gt;Builds on the regular run script by running both the fuzzy pipeline for model training and the manual label model training. It also compares the output of the runs&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="160" x="-763" y="462" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9ead3;strokeColor=#6aa84f;fontSize=12;" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;scripts/run_kmeans.sh&lt;/font&gt;&lt;/b&gt;&lt;div&gt;&lt;font style=&quot;&quot; size=&quot;1&quot;&gt;This script is similar to the run and run_both script except it runs the 3rd pipeline to train the KNN model for comparison to the manual label baseline and fuzzy model.&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="238" x="-700" y="706" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#b45f06;fontSize=12;" value="&lt;div style=&quot;line-height: 100%;&quot;&gt;&lt;b&gt;&lt;font style=&quot;font-size: 16px; line-height: 100%;&quot;&gt;src.label_fuzzy.py&lt;/font&gt;&lt;/b&gt;&lt;div&gt;&lt;font&gt;&lt;font size=&quot;1&quot; style=&quot;line-height: 100%;&quot;&gt;This is the key driving script, it calls for feature extraction, builds the CSVs, creates a list of training images, and calls for inferencing.&lt;/font&gt;&lt;br&gt;&lt;div style=&quot;font-size: 16px; text-align: left; line-height: 100%;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255)); font-size: 12px; line-height: 100%;&quot;&gt;&lt;b&gt;list_images():&lt;/b&gt;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255)); font-size: 12px; line-height: 100%;&quot;&gt; finds all the images in the training set&lt;br&gt;extract_features_for_image(): opens each image and sends it over to features.texture.py and features.rgb_indices.py to extract the features&lt;br&gt;&lt;b&gt;build_features_csv():&lt;/b&gt;&lt;/span&gt;&lt;span style=&quot;font-weight: normal; background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255)); font-size: 12px; line-height: 100%;&quot;&gt; creates the csv of all the features from the images&lt;/span&gt;&lt;/div&gt;&lt;/font&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;run_inference_df():&lt;/b&gt; Calls the fuzzy.infer.py to get the different veg, urban, and water scores, and the predicted class.&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;stratified_split():&lt;/b&gt; This breaks the data set into the training, validation, and testing groups, in this case 70%, 15% and 15%&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;write_split_csvs():&lt;/b&gt; Just saves the dataset groups into a csv&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;write_summary():&lt;/b&gt; creates the fuzzy summary file, basically logging&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="230" width="420" x="-458" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#b45f06;fontSize=12;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;" value="&lt;div style=&quot;text-align: center;&quot;&gt;&lt;b style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;src.train.py&lt;/font&gt;&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align: center;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255)); font-size: x-small;&quot;&gt;&amp;nbsp;Main script that controls training the ResNet-18 model&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;load_yaml():&lt;/b&gt;&lt;/span&gt;&lt;span style=&quot;font-weight: normal; background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt; loads model.yaml file, which just has the classes, epochs to use, etc.&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;&lt;b&gt;set_seed():&lt;/b&gt; sets RNG seed to help with determinism&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;&lt;b&gt;ensure_dir():&lt;/b&gt; Just creates required directories if they don&#39;t exist already.&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;&lt;b&gt;train_one_epoch():&lt;/b&gt; trains a single epoch&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;&lt;b&gt;evaluate():&lt;/b&gt; evaluates the trained model for performance&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;&lt;b&gt;save_checkpoint():&lt;/b&gt; saves current training state incase training is interrupted, you won&#39;t have to start over&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;&lt;b&gt;write_metrics_log(): &lt;/b&gt;creates the model performance file&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;&lt;b&gt;write_confusion_matrix():&lt;/b&gt; creates the confusion matrix file&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;&lt;b&gt;run_training():&lt;/b&gt; Core of the script that handles all the other functions to train and evaluate the model.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="254" width="370" x="112" y="478" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#b45f06;fontSize=12;fontStyle=1" value="&lt;font style=&quot;&quot;&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;src.compare_runs.py&lt;/span&gt;&lt;br&gt;&lt;font size=&quot;1&quot;&gt;&lt;span style=&quot;font-weight: normal;&quot;&gt;comparison script that aggregates the test metrics and confusion matricies to compare the different models to eachother.&lt;/span&gt;&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="210" x="1163" y="229" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f0ff;strokeColor=#4a7ebb;fontSize=11;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;src.visualize_confusion_matrix.py&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;&quot; size=&quot;1&quot;&gt;Helper script to visualize the confusion matrix and create a graph of it&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="54" width="270" x="538" y="482" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cfe2f3;strokeColor=#2f75b5;fontSize=11;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;src.features.rgb_indices.py&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;&quot; size=&quot;1&quot;&gt;Examines images and provides image values like NDVI, NDWI, etc. outputs data to features.csv&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="48" width="240" x="-176" y="396" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cfe2f3;strokeColor=#2f75b5;fontSize=11;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;src.features.texture.py&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;&quot; size=&quot;1&quot;&gt;This script is responsible for extracting the texture based features from the images like Sobel, entropy, etc. outputs data to the features.csv&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="82" width="220" x="-462" y="393" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ead1dc;strokeColor=#a64d79;fontSize=12;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;src.fuzzy.infer.py&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font size=&quot;1&quot;&gt;Pulls in the fuzzy rules and calls the fuzzy membership script to handle parsing the different membership functions&amp;nbsp;&amp;nbsp;&lt;/font&gt;&lt;br&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;parse_rules():&lt;/b&gt; pulls in the YAML with rules and creates Rules in the data class, applying the antecedent, consequent and the weights&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;default_rules():&lt;/b&gt; some generic rules incase the actual YAML we use isn&#39;t available&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;load_config_or_defaults():&lt;/b&gt; Looks for the YAML, if not found uses the default values&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;and_combine():&lt;/b&gt; Performs the fuzzy min operation&amp;nbsp;&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;infer_scores():&lt;/b&gt; computes the membership values for the features then applies and aggregates the rule activations, returning the class score.&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;predict_class():&lt;/b&gt; Uses the class scores to predict which of the 3 meta classes an image is in&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;infer_csv():&lt;/b&gt; Just writes the inference values for each image to a CSV&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="190" width="520" x="92" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ead1dc;strokeColor=#a64d79;fontSize=12;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;src.fuzzy.membership.py&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;&lt;/b&gt;&lt;/font&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;&lt;br&gt;&lt;/b&gt;&lt;/span&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;TriMF.__call__():&lt;/b&gt; defines a triangle MF&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;TrapMF.__call__()&lt;/b&gt;: defines a trapezoidal MF&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;GaussMF.__call__():&lt;/b&gt; defines a gaussian MF&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;load_fuzzy_config():&lt;/b&gt; opens the YAML where we defined our fuzzy model&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;save_fuzzy_config():&lt;/b&gt; saves back to the YAML&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;default_variables(): &lt;/b&gt;default values incase a YAML isn&#39;t available&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;fuzzify_row():&lt;/b&gt; reads a row of features and returns the fuzzified values&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;fuzzify_csv(): &lt;/b&gt;takes the bulk csv of features and calls fuzzify_row to get values then appends them to a csv of fuzzy values&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="170" width="400" x="659" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f4cccc;strokeColor=#990000;fontSize=12;" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;src.data.dataset.py&lt;/font&gt;&lt;/b&gt;&lt;div&gt; &lt;font size=&quot;1&quot;&gt;This script handles curating the data for the training script if label_fuzzy didn&#39;t already do it&lt;/font&gt;&lt;br&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;default_transforms():&lt;/b&gt;&amp;nbsp;transforms images for the model to consume&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;EuroSAT3ClassDataset: &lt;/b&gt;Loads the labels if its manual or fuzzy&amp;nbsp;&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;gather_all_images(): &lt;/b&gt;Collects all the images in the data folder for training&lt;b&gt;&amp;nbsp;&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;split_indices(): &lt;/b&gt;Handles splitting the sets 70, 15, 15, if it wasn&#39;t done already by the label_fuzzy script&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&lt;b&gt;build_dataloaders(): &lt;/b&gt;Core of the script and calls transforms and dataset gathering&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="160" width="410" x="543" y="561" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f4cccc;strokeColor=#990000;fontSize=12;" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;src.models.resnet18.py&lt;/font&gt;&lt;/b&gt;&lt;div&gt;Pytorch implementation of the resnet18 model. sets up the model with 3 classes for vegetation, water, and urban. It then provides a trained model for evaluation.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="240" x="125" y="779" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f9e6d2;strokeColor=#c36a00;fontSize=11;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;src.analyze_image.py&lt;/b&gt;&lt;/font&gt;&lt;div&gt;Allows for inspection of a single image including NDVI, NDWI, etc. for human review&amp;nbsp;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="220" x="-276" y="504" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" style="rectangle;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;data/processed&lt;/font&gt;&lt;/b&gt;&lt;div&gt;&lt;font style=&quot;&quot; size=&quot;1&quot;&gt;This is a folder that holds the processed data including the feature values for each image from the rgb and texture feature scripts, the test data set, the training dataset, and the validation dataset. It also has the class predictions for each image from the fuzzy model.&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="104" width="250" x="997" y="542" as="geometry" />
+        </mxCell>
+        <mxCell id="eK9K2aa_Uc9_G-8BF8YT-27" edge="1" parent="1" source="14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="eK9K2aa_Uc9_G-8BF8YT-26" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" style="rectangle;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=11;" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;outputs&lt;/font&gt;&lt;/b&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;This is actually a folder but it holds all the output training and testing results. It has the Fuzzy Model results, the the manual labeled baseline, and the KNN results. It also holds the comparison results once that script runs&amp;nbsp;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="200" x="1168" y="669" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_4" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_5" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-555" y="605" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3_4" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.5;exitY=0;exitDx=0;exitDy=0;rounded=0;curved=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-683" y="188" />
+            </Array>
+            <mxPoint x="-390" y="150" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3_5" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;entryX=0;entryY=0.75;entryDx=0;entryDy=0;rounded=0;curved=0;" target="5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-690" y="657" />
+              <mxPoint x="53" y="657" />
+              <mxPoint x="53" y="668" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e21_19" edge="1" parent="1" source="21" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;rounded=0;curved=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="GMbmYk0rCcg7sz2e1-lY-28">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-239.99999999999977" y="766" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4_7" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.75;exitY=1;exitDx=0;exitDy=0;rounded=0;curved=0;" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4_8" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;exitX=0.25;exitY=1;exitDx=0;exitDy=0;rounded=0;curved=0;" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4_9" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;rounded=0;curved=0;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="9">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-38" y="301" />
+              <mxPoint x="32" y="301" />
+              <mxPoint x="32" y="308" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4_13" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;rounded=0;curved=0;" target="13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9_10" edge="1" parent="1" source="9" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;rounded=0;curved=0;" target="10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5_11" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;rounded=0;curved=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="11">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="482" y="593" />
+              <mxPoint x="509" y="593" />
+              <mxPoint x="509" y="600" />
+              <mxPoint x="543" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5_12" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;rounded=0;curved=0;" target="12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11_13" edge="1" parent="1" source="11" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;rounded=0;curved=0;" target="13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5_14" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;exitX=0.75;exitY=1;exitDx=0;exitDy=0;" target="14">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="558" y="810" />
+              <mxPoint x="1440" y="810" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6_14" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;rounded=0;curved=0;" target="14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4_15" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;rounded=0;curved=0;" target="GMbmYk0rCcg7sz2e1-lY-22">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="190" y="177.9999999999999" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4_16" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;exitX=0.75;exitY=0;exitDx=0;exitDy=0;rounded=0;curved=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="GMbmYk0rCcg7sz2e1-lY-21">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="190" y="118" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5_17" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;rounded=0;curved=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" target="17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20_7" edge="1" parent="1" source="20" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;exitX=0.75;exitY=0;exitDx=0;exitDy=0;rounded=0;curved=0;" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19_18" edge="1" parent="1" source="GMbmYk0rCcg7sz2e1-lY-28" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;rounded=0;curved=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-40" y="880" as="sourcePoint" />
+            <mxPoint x="45.999999999999545" y="799" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GMbmYk0rCcg7sz2e1-lY-21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F0FF;strokeColor=#2f75b5;fontSize=11;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;src.visualize_dataset.py&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font size=&quot;1&quot;&gt;Just a helper tool that generates a grid of sample images to visualize each class in the dataset&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="48" width="240" x="188" y="137" as="geometry" />
+        </mxCell>
+        <mxCell id="GMbmYk0rCcg7sz2e1-lY-22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F0FF;strokeColor=#2f75b5;fontSize=11;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;src.visualize_membership.py&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font size=&quot;1&quot;&gt;Another helper tool to visualize the membership functions and 3D surface used for the fuzzy model&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="48" width="240" x="188" y="192" as="geometry" />
+        </mxCell>
+        <mxCell id="GMbmYk0rCcg7sz2e1-lY-23" edge="1" parent="1" source="20" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;rounded=0;curved=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="8">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="170" y="536" as="sourcePoint" />
+            <mxPoint x="245" y="490" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GMbmYk0rCcg7sz2e1-lY-24" edge="1" parent="1" source="20" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;rounded=0;curved=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" target="9">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="75" y="520" />
+              <mxPoint x="75" y="402" />
+            </Array>
+            <mxPoint x="100" y="520" as="sourcePoint" />
+            <mxPoint x="195" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GMbmYk0rCcg7sz2e1-lY-25" edge="1" parent="1" source="20" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;rounded=0;curved=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;exitX=1;exitY=0.75;exitDx=0;exitDy=0;" target="10">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="94" y="554" />
+              <mxPoint x="94" y="460" />
+              <mxPoint x="630" y="460" />
+              <mxPoint x="630" y="398" />
+            </Array>
+            <mxPoint x="190" y="603" as="sourcePoint" />
+            <mxPoint x="385" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GMbmYk0rCcg7sz2e1-lY-28" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;b&gt;src.train_kmeans.py&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;&quot; size=&quot;1&quot;&gt;This script uses k-means to automatically assign labels in a non-fuzzy method to the three meta classes. main script kicks off clustering by getting the features to train the cluster on, then saves labels. step two it calls src.train.py to train the ResNet18 model.&lt;br&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;b&gt;load_dataset(): &lt;/b&gt;loads images and extracts features if needed&amp;nbsp;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;b&gt;stratified_split():&lt;/b&gt; breaks data set into the 70, 15, 15 training parts&lt;br&gt;&lt;b&gt;calculate_clustering_metrics():&lt;/b&gt; creates k-means clusters and compares them to the ground truth&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;b&gt;save_metrics():&lt;/b&gt; saves the accuracy, precision, etc to file&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;b&gt;save_confusion_matrix():&lt;/b&gt; saves confusion matrix to file&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;b&gt;save_cluster_info():&lt;/b&gt; saves cluster information to file&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;b&gt;save_kmeans_labels_as_csv():&lt;/b&gt; writes labels made by kmeans to a csv&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="193" width="353" x="-431" y="669.5" as="geometry" />
+        </mxCell>
+        <mxCell id="eK9K2aa_Uc9_G-8BF8YT-21" parent="1" style="ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#ff0000;labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top;" value="Start Point for fuzzy vs manual" vertex="1">
+          <mxGeometry height="30" width="30" x="-825" y="619" as="geometry" />
+        </mxCell>
+        <mxCell id="eK9K2aa_Uc9_G-8BF8YT-22" edge="1" parent="1" source="eK9K2aa_Uc9_G-8BF8YT-21" style="edgeStyle=orthogonalEdgeStyle;html=1;verticalAlign=bottom;endArrow=open;endSize=8;strokeColor=#ff0000;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="3" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-873" y="504" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eK9K2aa_Uc9_G-8BF8YT-23" parent="1" style="ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#ff0000;labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;" value="Start Point for k-means vs manual" vertex="1">
+          <mxGeometry height="30" width="30" x="-825" y="699" as="geometry" />
+        </mxCell>
+        <mxCell id="eK9K2aa_Uc9_G-8BF8YT-24" edge="1" parent="1" source="eK9K2aa_Uc9_G-8BF8YT-23" style="edgeStyle=orthogonalEdgeStyle;html=1;verticalAlign=bottom;endArrow=open;endSize=8;strokeColor=#ff0000;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="21" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-770" y="766" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eK9K2aa_Uc9_G-8BF8YT-25" edge="1" parent="1" source="13" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;rounded=0;curved=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;exitX=0.75;exitY=0;exitDx=0;exitDy=0;" target="6">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1185" y="400" />
+              <mxPoint x="1215" y="400" />
+            </Array>
+            <mxPoint x="598" y="612" as="sourcePoint" />
+            <mxPoint x="1313" y="456" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eK9K2aa_Uc9_G-8BF8YT-26" parent="1" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#ff0000;verticalAlign=bottom;labelPosition=center;verticalLabelPosition=top;align=center;" value="End" vertex="1">
+          <mxGeometry height="30" width="30" x="1406" y="709" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="AQJihQacU8mYDkh6fT-x" name="Design Process">
+    <mxGraphModel dx="1426" dy="777" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hblsmceZR7lI6J-kKrFj-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Concept Phase" vertex="1">
+          <mxGeometry height="30" width="120" x="110" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;" value="Use Fuzzy logic to improve data set management and reduce class complexity" vertex="1">
+          <mxGeometry height="30" width="430" x="224" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Requirements" vertex="1">
+          <mxGeometry height="60" width="120" x="110" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;" value="The project shall compare fuzzy logic to classic data classification methods&lt;div&gt;The software shall have a method to manually examine data and results&lt;/div&gt;&lt;div&gt;The software shall use membership functions and IF-THEN rules&lt;/div&gt;&lt;div&gt;There shall be a trained machine learning classifier on fuzzy labeled data&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="430" x="224" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Design Phase" vertex="1">
+          <mxGeometry height="30" width="120" x="110" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;" value="Script flow, helper functions, dataset selection" vertex="1">
+          <mxGeometry height="30" width="430" x="224" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Implementation" vertex="1">
+          <mxGeometry height="30" width="120" x="110" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;" value="Code and training" vertex="1">
+          <mxGeometry height="30" width="430" x="224" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Testing and Results" vertex="1">
+          <mxGeometry height="30" width="120" x="110" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;" value="Evaluate results for fuzzy model performance" vertex="1">
+          <mxGeometry height="30" width="430" x="224" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Documentation" vertex="1">
+          <mxGeometry height="30" width="120" x="110" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;" value="Update system graphs, comment code, capture software setup" vertex="1">
+          <mxGeometry height="30" width="430" x="224" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Design Phase" vertex="1">
+          <mxGeometry height="30" width="120" x="110" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-26" edge="1" parent="1" source="hblsmceZR7lI6J-kKrFj-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="hblsmceZR7lI6J-kKrFj-21" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;" value="Examine rules and membership function values" vertex="1">
+          <mxGeometry height="30" width="430" x="224" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-20" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Implementation" vertex="1">
+          <mxGeometry height="30" width="120" x="110" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-27" edge="1" parent="1" source="hblsmceZR7lI6J-kKrFj-21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="hblsmceZR7lI6J-kKrFj-23" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;" value="Code and training" vertex="1">
+          <mxGeometry height="30" width="430" x="224" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-28" edge="1" parent="1" source="hblsmceZR7lI6J-kKrFj-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="hblsmceZR7lI6J-kKrFj-18">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="90" y="585" />
+              <mxPoint x="90" y="445" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Testing and Results" vertex="1">
+          <mxGeometry height="30" width="120" x="110" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;" value="Evaluate results for fuzzy model performance" vertex="1">
+          <mxGeometry height="30" width="430" x="224" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="hblsmceZR7lI6J-kKrFj-29" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Adjust&lt;div&gt;Membership&lt;/div&gt;&lt;div&gt;and&amp;nbsp;&lt;/div&gt;&lt;div&gt;Rules&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="80" y="480" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="hBFnFxEL_Ugg5iIdddSL" name="Script_Flow">
+    <mxGraphModel dx="1426" dy="777" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-5" edge="1" parent="1" source="FEwgmAdxVUAYHFT1oaK5-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="FEwgmAdxVUAYHFT1oaK5-4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Start Main control script" vertex="1">
+          <mxGeometry height="60" width="120" x="225" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-2" parent="1" style="ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#ff0000;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="270" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-3" edge="1" parent="1" source="FEwgmAdxVUAYHFT1oaK5-2" style="edgeStyle=orthogonalEdgeStyle;html=1;verticalAlign=bottom;endArrow=open;endSize=8;strokeColor=#ff0000;rounded=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="FEwgmAdxVUAYHFT1oaK5-1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="150" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-7" edge="1" parent="1" source="FEwgmAdxVUAYHFT1oaK5-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="FEwgmAdxVUAYHFT1oaK5-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-9" edge="1" parent="1" source="FEwgmAdxVUAYHFT1oaK5-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="FEwgmAdxVUAYHFT1oaK5-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Label Generation" vertex="1">
+          <mxGeometry height="60" width="120" x="225" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Fuzzy Labels" vertex="1">
+          <mxGeometry height="60" width="120" x="130" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-15" edge="1" parent="1" source="FEwgmAdxVUAYHFT1oaK5-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="FEwgmAdxVUAYHFT1oaK5-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Manual Labels" vertex="1">
+          <mxGeometry height="60" width="120" x="305" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Feature extraction" vertex="1">
+          <mxGeometry height="30" width="120" x="130" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-14" edge="1" parent="1" source="FEwgmAdxVUAYHFT1oaK5-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="FEwgmAdxVUAYHFT1oaK5-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Fuzzy association" vertex="1">
+          <mxGeometry height="30" width="120" x="130" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-20" edge="1" parent="1" source="FEwgmAdxVUAYHFT1oaK5-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="FEwgmAdxVUAYHFT1oaK5-17" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Train ML Model" vertex="1">
+          <mxGeometry height="60" width="120" x="225" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-19" edge="1" parent="1" source="FEwgmAdxVUAYHFT1oaK5-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="FEwgmAdxVUAYHFT1oaK5-18" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Model Comparison" vertex="1">
+          <mxGeometry height="60" width="120" x="225" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="FEwgmAdxVUAYHFT1oaK5-18" parent="1" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#ff0000;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="270" y="720" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
